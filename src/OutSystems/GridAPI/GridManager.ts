@@ -39,7 +39,7 @@ namespace OutSystems.GridAPI.GridManager {
 	export const CreateGrid = OutSystems.GridAPI.Auxiliary.MeasurePerformance(
 		'GridManager.CreateGrid',
 		(gridID: string, configs: string): OSFramework.DataGrid.Grid.IGrid => {
-			OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.GridManager', gridID, 'CreateGrid');
+			OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.GridManager', gridID, 'CreateGrid', () => ({ configs }));
 			const _grid = Providers.DataGrid.Wijmo.Grid.GridFactory.MakeGrid(
 				OSFramework.DataGrid.Enum.GridType.FlexGrid,
 				gridID,
@@ -149,7 +149,7 @@ namespace OutSystems.GridAPI.GridManager {
 	export const InitializeGrid = OutSystems.GridAPI.Auxiliary.MeasurePerformance(
 		'GridManager.InitializeGrid',
 		(gridID: string, data = '{}'): boolean => {
-			OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.GridManager', gridID, 'InitializeGrid');
+			OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.GridManager', gridID, 'InitializeGrid', () => ({ data }));
 			let output = false;
 			const grid = GetGridById(gridID);
 			grid.build();
@@ -197,6 +197,7 @@ namespace OutSystems.GridAPI.GridManager {
 		(gridID: string, rowKeys: string, forceCleanInvalids = false): string => {
 			OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.GridManager', gridID, 'MarkChangesAsSavedByKey', () => ({
 				forceCleanInvalids,
+				rowKeys,
 			}));
 			const result = Auxiliary.CreateApiResponse({
 				gridID,
@@ -221,7 +222,7 @@ namespace OutSystems.GridAPI.GridManager {
 	export const SetGridData = OutSystems.GridAPI.Auxiliary.MeasurePerformance(
 		'GridManager.SetGridData',
 		(gridID: string, data: string): boolean => {
-			OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.GridManager', gridID, 'SetGridData');
+			OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.GridManager', gridID, 'SetGridData', () => ({ data }));
 			const grid = GetGridById(gridID);
 			const output = setDataInGrid(grid, data);
 

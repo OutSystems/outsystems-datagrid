@@ -53,7 +53,11 @@ namespace OutSystems.GridAPI.ColumnManager {
 		editorConfig = '{}'
 	): boolean {
 		Performance.SetMark('ColumnManager.createColumn');
-		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.ColumnManager', columnID, 'CreateColumn', () => ({ type }));
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.ColumnManager', columnID, 'CreateColumn', () => ({
+			configs,
+			editorConfig,
+			type,
+		}));
 
 		editorConfig = editorConfig === '' ? '{}' : editorConfig;
 		let output = false;
