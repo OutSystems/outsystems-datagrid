@@ -94,7 +94,8 @@ namespace OSFramework.DataGrid.Event.Grid {
 					event = new OnColumnPickerChangeEvent();
 					break;
 				default:
-					throw `The event '${eventType}' is not supported in a grid`;
+					Logging.Log.error('GridEvents', this._grid, `Unsupported event: ${eventType}`);
+					throw new Error(`The event '${eventType}' is not supported in a grid`);
 					break;
 			}
 			return event;
