@@ -57,7 +57,11 @@ namespace Providers.DataGrid.Wijmo.Grid {
 					(item) => String(OSFramework.DataGrid.Helper.GetByPath(item.dataItem, this.config.keyBinding)) === element
 				);
 				if (!row) {
-					OSFramework.DataGrid.Logging.Log.error('Grid', this, `Row not found (rowKey: ${element})`);
+					OSFramework.DataGrid.Logging.Log.error('Grid', this, 'Row not found', () =>
+						OSFramework.DataGrid.Logging.Log.isEnabled(OSFramework.DataGrid.Logging.LogLevel.Debug)
+							? { rowKey: element }
+							: undefined
+					);
 					throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Row_NotFound);
 				}
 				this._provider.itemsSource.itemsEdited.remove(row.dataItem);
@@ -245,7 +249,11 @@ namespace Providers.DataGrid.Wijmo.Grid {
 						);
 
 						if (row === -1) {
-							OSFramework.DataGrid.Logging.Log.error('Grid', this, `Row not found (rowKey: ${element})`);
+							OSFramework.DataGrid.Logging.Log.error('Grid', this, 'Row not found', () =>
+								OSFramework.DataGrid.Logging.Log.isEnabled(OSFramework.DataGrid.Logging.LogLevel.Debug)
+									? { rowKey: element }
+									: undefined
+							);
 							throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Row_NotFound);
 						}
 

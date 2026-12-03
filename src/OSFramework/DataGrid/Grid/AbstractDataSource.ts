@@ -311,7 +311,9 @@ namespace OSFramework.DataGrid.Grid {
 
 			// Validation of row to prevent the default row key
 			if (row < 0) {
-				Logging.Log.error('DataSource', this.parentGrid, `Invalid row key: ${key}`);
+				Logging.Log.error('DataSource', this.parentGrid, 'Invalid row key', () =>
+					Logging.Log.isEnabled(Logging.LogLevel.Debug) ? { key } : undefined
+				);
 				throw new Error(Enum.ErrorMessages.Row_InvalidRowDataKey);
 			}
 
@@ -397,10 +399,8 @@ namespace OSFramework.DataGrid.Grid {
 			const row = this._getRowByKey(currentRowId);
 
 			if (!row) {
-				Logging.Log.error(
-					'DataSource',
-					this.parentGrid,
-					`Row not found (currentRowId: ${currentRowId}, newKey: ${newKey})`
+				Logging.Log.error('DataSource', this.parentGrid, 'Row not found', () =>
+					Logging.Log.isEnabled(Logging.LogLevel.Debug) ? { currentRowId, newKey } : undefined
 				);
 				throw new Error(Enum.ErrorMessages.Row_NotFound);
 			}
