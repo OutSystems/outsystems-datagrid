@@ -118,14 +118,14 @@ namespace OSFramework.DataGrid.Logging {
 
 		/**
 		 * Copies the recorded messages to the clipboard. If the clipboard is not available, the text is
-		 * printed in the console instead.
+		 * printed in the console instead, unless the logging is Off.
 		 *
 		 * @returns {*}  {Promise<boolean>} True if the text reached the clipboard.
 		 * @memberof Logger
 		 */
 		public async copy(): Promise<boolean> {
 			try {
-				return await ClipboardExporter.copy(this.getLogs());
+				return await ClipboardExporter.copy(this.getLogs(), this._level !== LogLevel.Off);
 			} catch {
 				return false;
 			}

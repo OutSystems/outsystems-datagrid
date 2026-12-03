@@ -28,7 +28,7 @@ namespace OutSystems.GridAPI.Log {
 
 	/**
 	 * Copies the recorded messages to the clipboard. If the clipboard is not available, the text is printed
-	 * in the console instead.
+	 * in the console instead, unless the logging is Off.
 	 *
 	 * @export
 	 * @returns {*}  {Promise<boolean>} True if the text reached the clipboard.
@@ -103,10 +103,8 @@ namespace OutSystems.GridAPI.Log {
 	 */
 	export function Write(level: OSFramework.DataGrid.Logging.LogLevel, message: string): void {
 		const text = String(message ?? '');
-		const shortened =
-			text.length > OSFramework.DataGrid.Logging.LogConstants.MaxArgumentLength
-				? `${text.substring(0, OSFramework.DataGrid.Logging.LogConstants.MaxArgumentLength)}...`
-				: text;
+		const maxLength = OSFramework.DataGrid.Logging.LogConstants.MaxArgumentLength;
+		const shortened = text.length > maxLength ? `${text.substring(0, maxLength - 3)}...` : text;
 		const Log = OSFramework.DataGrid.Logging.Log;
 		switch (level) {
 			case OSFramework.DataGrid.Logging.LogLevel.Error:

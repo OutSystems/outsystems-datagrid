@@ -33,7 +33,7 @@ Add a built-in troubleshooting log to the DataGrid, off by default.
 -   **Storage.** A memory ring buffer (500 entries by default, changeable). The oldest entries are discarded first.
 -   **Entries.** One JSON line per entry plus a header line. Each entry has `time` (milliseconds since page load, one decimal), `level`, `name`, `id` (the widget id, `N/A` when unknown), `internalId` (the unique id, only when a grid or column is passed), `message` and `data`. Sources can be a grid or column, a widget id string, or `null` (helpers with no grid).
 -   **Data.** `data` is passed as a closure, so it is only built when the level allows it. It is limited to 10000 characters, and the data set a grid receives is limited to its first 10 rows (Debug only).
--   **Export.** `Copy` sends the text to the clipboard, with a console fallback. `GetLogs` returns it, `Clear` empties the buffer.
+-   **Export.** `Copy` sends the text to the clipboard, with a console fallback that is only used when logging is not off. `GetLogs` returns it, `Clear` empties the buffer.
 -   **Console.** Nothing is written while logging is off. When it is on, a warning reminds that logs can contain application data, and Warn and Error messages also reach the console, only when they are recorded.
 -   **Safety.** Logging never throws, also with a null source. Helpers without state are static or abstract classes; the Logger is a class.
 
