@@ -22,6 +22,11 @@ namespace OutSystems.GridAPI.Styling {
 				const column = ColumnManager.GetColumnById(columnID);
 
 				if (column === undefined) {
+					OSFramework.DataGrid.Logging.Log.error(
+						'GridAPI.Styling',
+						gridID,
+						`Invalid column (columnID: ${columnID}, rowIndex: ${rowIndex})`
+					);
 					throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.InvalidColumnIdentifier);
 				}
 
@@ -101,6 +106,11 @@ namespace OutSystems.GridAPI.Styling {
 				const column = grid.getColumn(columnID);
 
 				if (column === undefined) {
+					OSFramework.DataGrid.Logging.Log.error(
+						'GridAPI.Styling',
+						gridID,
+						`Invalid column (columnID: ${columnID}, rowIndex: ${rowIndex})`
+					);
 					throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.InvalidColumnIdentifier);
 				}
 				const binding = column.config.binding;

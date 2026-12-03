@@ -140,6 +140,11 @@ namespace OutSystems.GridAPI.Cells {
 				const column = grid.getColumn(columnID);
 
 				if (column === undefined) {
+					OSFramework.DataGrid.Logging.Log.error(
+						'GridAPI.Cells',
+						null,
+						`Column not found (columnID: ${columnID}, gridID: ${gridID})`
+					);
 					throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Column_NotFound);
 				}
 
