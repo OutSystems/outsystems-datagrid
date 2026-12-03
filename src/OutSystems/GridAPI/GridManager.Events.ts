@@ -97,8 +97,10 @@ namespace GridAPI.GridManager.Events {
 		// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types, @typescript-eslint/no-explicit-any
 		callback: OSFramework.DataGrid.Callbacks.OSGrid.Event
 	): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.GridManager.Events.Subscribe()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.GridManager.Events.Subscribe()'`
 		);
 		return OutSystems.GridAPI.GridManager.Events.Subscribe(gridID, eventName, callback);
 	}
@@ -110,8 +112,10 @@ namespace GridAPI.GridManager.Events {
 	 * @param {string} gridID grid that is ready for events to be attached to.
 	 */
 	export function CheckPendingEvents(gridID: string): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.GridManager.Events.CheckPendingEvents()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.GridManager.Events.CheckPendingEvents()'`
 		);
 		return OutSystems.GridAPI.GridManager.Events.CheckPendingEvents(gridID);
 	}
@@ -122,8 +126,10 @@ namespace GridAPI.GridManager.Events {
 		// eslint-disable-next-line
 		callback: OSFramework.DataGrid.Callbacks.OSGrid.Event
 	): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.GridManager.Events.Unsubscribe()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.GridManager.Events.Unsubscribe()'`
 		);
 		return OutSystems.GridAPI.GridManager.Events.Unsubscribe(gridID, eventName, callback);
 	}

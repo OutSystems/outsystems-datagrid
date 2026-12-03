@@ -78,16 +78,20 @@ namespace GridAPI {
 	export namespace View {
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		export function GetViewLayout(gridID: string): string {
-			OSFramework.DataGrid.Helper.LogWarningMessage(
-				`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.View.GetViewLayout()'`
+			OSFramework.DataGrid.Logging.Log.warn(
+				'Deprecation',
+				'#API#',
+				`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.View.GetViewLayout()'`
 			);
 			return OutSystems.GridAPI.View.GetViewLayout(gridID);
 		}
 
 		// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types, @typescript-eslint/no-explicit-any
 		export function SetViewLayout(gridID: string, config: any): any {
-			OSFramework.DataGrid.Helper.LogWarningMessage(
-				`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.View.SetViewLayout()'`
+			OSFramework.DataGrid.Logging.Log.warn(
+				'Deprecation',
+				'#API#',
+				`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.View.SetViewLayout()'`
 			);
 			return OutSystems.GridAPI.View.SetViewLayout(gridID, config);
 		}

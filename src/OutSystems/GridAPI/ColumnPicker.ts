@@ -48,8 +48,10 @@ namespace GridAPI {
 			showHiddenColumns: boolean
 			// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types, @typescript-eslint/no-explicit-any
 		): any {
-			OSFramework.DataGrid.Helper.LogWarningMessage(
-				`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ColumnPicker.SetColumnVisibility()'`
+			OSFramework.DataGrid.Logging.Log.warn(
+				'Deprecation',
+				'#API#',
+				`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ColumnPicker.SetColumnVisibility()'`
 			);
 			return OutSystems.GridAPI.ColumnPicker.SetColumnVisibility(gridID, showHiddenColumns);
 		}

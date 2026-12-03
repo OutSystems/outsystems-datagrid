@@ -102,15 +102,14 @@ namespace Providers.DataGrid.Wijmo.Feature {
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Aggregate_NotFound);
 			}
 
-			if (
-				!(
-					column.columnType === OSFramework.DataGrid.Enum.ColumnType.Number ||
-					column.columnType === OSFramework.DataGrid.Enum.ColumnType.Currency
-				)
-			)
+			if (!(
+				column.columnType === OSFramework.DataGrid.Enum.ColumnType.Number ||
+				column.columnType === OSFramework.DataGrid.Enum.ColumnType.Currency
+			)) {
 				throw new Error(
 					`It seems you are trying to add the conditional format to a ${column.columnType}Column's aggregate. This is not allowed, try to use Number and Currency column instead.`
 				);
+			}
 
 			this._grid.features.conditionalFormat.addAggregateRules(
 				column.config.binding,

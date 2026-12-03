@@ -51,8 +51,10 @@ namespace GridAPI {
 			exportingMessage: string,
 			showMessage: boolean
 		): string {
-			OSFramework.DataGrid.Helper.LogWarningMessage(
-				`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Export.CustomizeExportingMessage()'`
+			OSFramework.DataGrid.Logging.Log.warn(
+				'Deprecation',
+				'#API#',
+				`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Export.CustomizeExportingMessage()'`
 			);
 			return OutSystems.GridAPI.Export.CustomizeExportingMessage(gridID, exportingMessage, showMessage);
 		}

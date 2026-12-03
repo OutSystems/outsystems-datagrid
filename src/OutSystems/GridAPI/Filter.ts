@@ -226,8 +226,10 @@ namespace GridAPI.Filter {
 	 * @returns {*}  {boolean} true if there are visible results.
 	 */
 	export function HasResults(gridID: string): boolean {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Filter.HasResults()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Filter.HasResults()'`
 		);
 		return OutSystems.GridAPI.Filter.HasResults(gridID);
 	}
@@ -241,8 +243,10 @@ namespace GridAPI.Filter {
 	 * @returns {*}  {string} Return Message Success or message of error info if it's the case.
 	 */
 	export function Search(gridID: string, searchedValue: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Filter.Search()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Filter.Search()'`
 		);
 		return OutSystems.GridAPI.Filter.Search(gridID, searchedValue);
 	}
@@ -256,8 +260,10 @@ namespace GridAPI.Filter {
 	 * @returns {*}  {string} Return Message Success or message of error info if it's the case.
 	 */
 	export function Activate(gridID: string, columnID: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Filter.Activate()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Filter.Activate()'`
 		);
 		return OutSystems.GridAPI.Filter.Activate(gridID, columnID);
 	}
@@ -271,8 +277,10 @@ namespace GridAPI.Filter {
 	 * @returns {*}  {string} Return Message Success or message of error info if it's the case.
 	 */
 	export function Clear(gridID: string, columnID: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Filter.Clear()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Filter.Clear()'`
 		);
 		return OutSystems.GridAPI.Filter.Clear(gridID, columnID);
 	}
@@ -285,8 +293,10 @@ namespace GridAPI.Filter {
 	 * @returns {*}  {string} Return Message Success or message of error info if it's the case.
 	 */
 	export function Deactivate(gridID: string, columnID: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Filter.Deactivate()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Filter.Deactivate()'`
 		);
 		return OutSystems.GridAPI.Filter.Deactivate(gridID, columnID);
 	}
@@ -301,8 +311,10 @@ namespace GridAPI.Filter {
 	 * @returns {*}  {string} Return Message Success or message of error info if it's the case.
 	 */
 	export function ByCondition(gridID: string, columnID: string, values: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Filter.ByCondition()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Filter.ByCondition()'`
 		);
 		return OutSystems.GridAPI.Filter.ByCondition(gridID, columnID, values);
 	}
@@ -317,8 +329,10 @@ namespace GridAPI.Filter {
 	 * @returns {*}  {string} Return Message Success or message of error info if it's the case.
 	 */
 	export function ByValue(gridID: string, columnID: string, values: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Filter.ByValue()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Filter.ByValue()'`
 		);
 		return OutSystems.GridAPI.Filter.ByValue(gridID, columnID, values);
 	}
@@ -339,8 +353,10 @@ namespace GridAPI.Filter {
 		options: string,
 		maxVisibleOptions?: number
 	): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Filter.SetColumnFilterOptions()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Filter.SetColumnFilterOptions()'`
 		);
 		return OutSystems.GridAPI.Filter.SetColumnFilterOptions(gridID, columnID, options, maxVisibleOptions);
 	}

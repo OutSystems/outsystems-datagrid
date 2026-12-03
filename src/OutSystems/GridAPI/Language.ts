@@ -65,8 +65,10 @@ namespace GridAPI {
 		 * @param {string} url
 		 */
 		export function SetLanguage(language: string): void {
-			OSFramework.DataGrid.Helper.LogWarningMessage(
-				`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Language.SetLanguage()'`
+			OSFramework.DataGrid.Logging.Log.warn(
+				'Deprecation',
+				'#API#',
+				`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Language.SetLanguage()'`
 			);
 			return OutSystems.GridAPI.Language.SetLanguage(language);
 		}

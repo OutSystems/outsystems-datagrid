@@ -361,10 +361,18 @@ namespace Providers.DataGrid.Wijmo.Feature {
 						menuItem[propertyName] = propertyValue;
 					}
 				} else {
-					console.error(`MenuItem "${menuItem.label}" has no property "${propertyName}" defined.`);
+					OSFramework.DataGrid.Logging.Log.error(
+						'ContextMenu',
+						this._grid,
+						`MenuItem "${menuItem.label}" has no property "${propertyName}" defined.`
+					);
 				}
 			} else {
-				console.error(`MenuItem "${menuItemId}" not registered.`);
+				OSFramework.DataGrid.Logging.Log.error(
+					'ContextMenu',
+					this._grid,
+					`MenuItem "${menuItemId}" not registered.`
+				);
 			}
 
 			this._provider.itemsSource.refresh();
@@ -379,8 +387,10 @@ namespace Providers.DataGrid.Wijmo.Feature {
 
 		public removeMenuItem(menuItemId: string): void {
 			if (!this._menuItems.has(menuItemId)) {
-				console.log(
-					`removeMenuItem - Menu item "${menuItemId}" not available on grid "${this._grid.uniqueId}"`
+				OSFramework.DataGrid.Logging.Log.warn(
+					'ContextMenu',
+					this._grid,
+					`removeMenuItem - Menu item "${menuItemId}" not available`
 				);
 			}
 

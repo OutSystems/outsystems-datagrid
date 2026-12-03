@@ -128,7 +128,10 @@ namespace OutSystems.GridAPI.ColumnManager {
 	 */
 	export function GetColumnById(columnID: string): OSFramework.DataGrid.Column.IColumn {
 		// we want to return the last column in our array that matches our predicate
-		return columnArr.slice().reverse().find((p) => p && p.equalsToID(columnID));
+		return columnArr
+			.slice()
+			.reverse()
+			.find((p) => p && p.equalsToID(columnID));
 	}
 
 	/**
@@ -323,8 +326,10 @@ namespace GridAPI.ColumnManager {
 	 * @param {string} columnID ID of the Column block that will be programmatically added to the grid group panel.
 	 */
 	export function AddColumnsToGroupPanel(gridID: string, ListOfColumnIDs: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ColumnManager.AddColumnsToGroupPanel()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ColumnManager.AddColumnsToGroupPanel()'`
 		);
 		return OutSystems.GridAPI.ColumnManager.AddColumnsToGroupPanel(gridID, ListOfColumnIDs);
 	}
@@ -344,8 +349,10 @@ namespace GridAPI.ColumnManager {
 		configs = '{}',
 		editorConfig = '{}'
 	): boolean {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ColumnManager.CreateColumn()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ColumnManager.CreateColumn()'`
 		);
 		return OutSystems.GridAPI.ColumnManager.CreateColumn(columnID, type, configs, editorConfig);
 	}
@@ -355,8 +362,10 @@ namespace GridAPI.ColumnManager {
 	 * @param columnID Column Id
 	 */
 	export function GetColumnById(columnID: string): OSFramework.DataGrid.Column.IColumn {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ColumnManager.GetColumnById()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ColumnManager.GetColumnById()'`
 		);
 		return OutSystems.GridAPI.ColumnManager.GetColumnById(columnID);
 	}
@@ -375,8 +384,10 @@ namespace GridAPI.ColumnManager {
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/explicit-module-boundary-types
 		propertyValue: any
 	): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ColumnManager.ChangeProperty()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ColumnManager.ChangeProperty()'`
 		);
 		return OutSystems.GridAPI.ColumnManager.ChangeProperty(columnID, propertyName, propertyValue);
 	}
@@ -388,8 +399,10 @@ namespace GridAPI.ColumnManager {
 	 * @param {string} columnID id of the column with which actions on the column can be performed.
 	 */
 	export function DestroyColumn(columnID: string): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ColumnManager.DestroyColumn()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ColumnManager.DestroyColumn()'`
 		);
 		return OutSystems.GridAPI.ColumnManager.DestroyColumn(columnID);
 	}
@@ -403,8 +416,10 @@ namespace GridAPI.ColumnManager {
 	 * @param {number} aggregate aggregate that will be applied on group panel.
 	 */
 	export function SetColumnAggregate(gridID: string, columnID: string, aggregate: number): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ColumnManager.SetColumnAggregate()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ColumnManager.SetColumnAggregate()'`
 		);
 		return OutSystems.GridAPI.ColumnManager.SetColumnAggregate(gridID, columnID, aggregate);
 	}
@@ -419,8 +434,10 @@ namespace GridAPI.ColumnManager {
 	 * @return {*}  {string}
 	 */
 	export function MergeColumnCells(gridID: string, columnID: string, allowMerge: boolean): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ColumnManager.MergeColumnCells()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ColumnManager.MergeColumnCells()'`
 		);
 		return OutSystems.GridAPI.ColumnManager.MergeColumnCells(gridID, columnID, allowMerge);
 	}
@@ -435,8 +452,10 @@ namespace GridAPI.ColumnManager {
 	 * @return {*}  {string}
 	 */
 	export function SetColumnHeader(gridID: string, columnID: string, header: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ColumnManager.SetColumnHeader()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ColumnManager.SetColumnHeader()'`
 		);
 		return OutSystems.GridAPI.ColumnManager.SetColumnHeader(gridID, columnID, header);
 	}
