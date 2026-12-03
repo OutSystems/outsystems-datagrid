@@ -32,6 +32,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 		public setStartIndex(value: number): void {
 			// Prevent to apply an index lower than 0
 			if (value < 0) {
+				OSFramework.DataGrid.Logging.Log.error(
+					'AutoRowNumber',
+					this._grid,
+					`Invalid starting row header (value: ${value})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Row_InvalidStartingRowHeader);
 			}
 

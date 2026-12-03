@@ -485,6 +485,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 
 			// Check if the row indexes provided exist in the current Grid page.
 			if (rowsIndex.find((index) => index >= rowsPerPage) !== undefined) {
+				OSFramework.DataGrid.Logging.Log.error(
+					'Selection',
+					this._grid,
+					`Row not in the current page (rowsIndex: ${rowsIndex.join(', ')})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.SetRowAsSelected);
 			}
 
@@ -514,6 +519,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 				value === wijmo.grid.SelectionMode.Row ||
 				value === wijmo.grid.SelectionMode.RowRange
 			) {
+				OSFramework.DataGrid.Logging.Log.error(
+					'Selection',
+					this._grid,
+					`Unsupported selection mode '${value}'`
+				);
 				throw new Error(`Selection Feature - Unsupported selectionMode '${value}'!`);
 			}
 			this._selectionMode = value;

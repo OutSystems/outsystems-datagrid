@@ -702,6 +702,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 				const row = this._grid.provider.rows[rowNumber];
 
 				if (row instanceof wijmo.grid.GroupRow) {
+					OSFramework.DataGrid.Logging.Log.error(
+						'ValidationMark',
+						this._grid,
+						`Cannot validate a group row (rowNumber: ${rowNumber})`
+					);
 					throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.ApplyRowValidation);
 				}
 

@@ -82,6 +82,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 							column.provider.visible = false;
 						}
 					} else {
+						OSFramework.DataGrid.Logging.Log.error(
+							'GroupPanel',
+							this._grid,
+							`Invalid column (bindingList: ${bindingList})`
+						);
 						throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.InvalidColumnIdentifier);
 					}
 				}
@@ -188,6 +193,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 							column.provider.visible = true;
 						}
 					} else {
+						OSFramework.DataGrid.Logging.Log.error(
+							'GroupPanel',
+							this._grid,
+							`Invalid column (bindingList: ${bindingList})`
+						);
 						throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.InvalidColumnIdentifier);
 					}
 				}
@@ -199,11 +209,21 @@ namespace Providers.DataGrid.Wijmo.Feature {
 
 			if (column) {
 				if (!wijmo.Aggregate[aggregate]) {
+					OSFramework.DataGrid.Logging.Log.error(
+						'GroupPanel',
+						this._grid,
+						`Aggregate not found (binding: ${binding})`
+					);
 					throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Aggregate_NotFound);
 				}
 
 				column.provider.aggregate = aggregate;
 			} else {
+				OSFramework.DataGrid.Logging.Log.error(
+					'GroupPanel',
+					this._grid,
+					`Invalid column (binding: ${binding})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.InvalidColumnIdentifier);
 			}
 		}

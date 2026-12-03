@@ -126,8 +126,19 @@ namespace Providers.DataGrid.Wijmo.Feature {
 				);
 
 			if (!isValid) {
-				throw `The content of ${header} column is not being displayed because the given formula is not valid. Formula values must be bindings to Currency or Number columns or numeric values written as text.
-                Example: "Product.Price" or "10"`;
+				OSFramework.DataGrid.Logging.Log.error(
+					'CalculatedField',
+					this._grid,
+					`Invalid formula (column: ${header})`,
+					() => {
+						if (OSFramework.DataGrid.Logging.Log.isEnabled(OSFramework.DataGrid.Logging.LogLevel.Debug)) {
+							return { values: `[${values.concat()}]` };
+						}
+						return undefined;
+					}
+				);
+				throw new Error(`The content of ${header} column is not being displayed because the given formula is not valid. Formula values must be bindings to Currency or Number columns or numeric values written as text.
+                Example: "Product.Price" or "10"`);
 			}
 		}
 

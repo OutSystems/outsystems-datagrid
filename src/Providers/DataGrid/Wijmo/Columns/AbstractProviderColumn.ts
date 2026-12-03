@@ -10,6 +10,11 @@ namespace Providers.DataGrid.Wijmo.Column {
 		private _provider: wijmo.grid.ColumnGroup;
 
 		public get columnEvents(): OSFramework.DataGrid.Event.Column.ColumnEventsManager {
+			OSFramework.DataGrid.Logging.Log.error(
+				'Column',
+				this,
+				`The column ${this.columnType.toString()} does not support events`
+			);
 			throw new Error(`The column ${this.columnType.toString()} does not support events`);
 		}
 
