@@ -34,6 +34,7 @@ namespace OutSystems.GridAPI.Auxiliary {
 		};
 
 		if (!OSFramework.DataGrid.Helper.IsGridReady(gridID)) {
+			OSFramework.DataGrid.Logging.Log.warn('GridAPI', gridID, 'Grid not found or not ready');
 			responseObj.isSuccess = false;
 			responseObj.message = OSFramework.DataGrid.Enum.ErrorMessages.Grid_NotFound;
 			responseObj.code = OSFramework.DataGrid.Enum.ErrorCodes.CFG_GridNotFound;
