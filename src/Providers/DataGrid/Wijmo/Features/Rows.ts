@@ -480,7 +480,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 					const rowIndex = typeof row === 'number' ? row : this._grid.rowMetadata.getRowIndexByKey(row);
 
 					if (rowIndex < 0 || !dataSource.sourceCollection[rowIndex]) {
-						OSFramework.DataGrid.Logging.Log.error('Rows', this._grid, `Row not found (row: ${row})`);
+						OSFramework.DataGrid.Logging.Log.error('Rows', this._grid, 'Row not found', () =>
+							OSFramework.DataGrid.Logging.Log.isEnabled(OSFramework.DataGrid.Logging.LogLevel.Debug)
+								? { row }
+								: undefined
+						);
 						throw new Error(`Row '${row}' not found.`);
 					}
 
