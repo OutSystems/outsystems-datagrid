@@ -73,6 +73,11 @@ namespace OutSystems.GridAPI.Pagination {
 
 				// we don't want to return page index if there is server side pagination
 				if (grid.config.serverSidePagination) {
+					OSFramework.DataGrid.Logging.Log.error(
+						'GridAPI.Pagination',
+						gridID,
+						'Not available with server side pagination'
+					);
 					throw new Error(
 						'It seems that you have server side pagination turned on. Switch it off and try again'
 					);
@@ -185,10 +190,20 @@ namespace OutSystems.GridAPI.Pagination {
 
 				// we don't want to set page index if there is server side pagination
 				if (grid.config.serverSidePagination) {
+					OSFramework.DataGrid.Logging.Log.error(
+						'GridAPI.Pagination',
+						gridID,
+						`Not available with server side pagination (page: ${n})`
+					);
 					throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.SetCurrentPageServerSidePagination);
 				}
 
 				if (!grid.features.pagination.moveToPage(n)) {
+					OSFramework.DataGrid.Logging.Log.error(
+						'GridAPI.Pagination',
+						gridID,
+						`Move to page failed (page: ${n})`
+					);
 					throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.SetCurrentPage);
 				}
 			},
