@@ -242,6 +242,7 @@ namespace OSFramework.DataGrid.Grid {
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		protected _parseNewItem(): any {
 			if (!this.hasMetadata && this._ds.length === 0 && this._parentGrid.getColumns().length === 0) {
+				Logging.Log.error('DataSource', this._parentGrid, 'Cannot add row');
 				throw new Error(Enum.ErrorMessages.UnableToAddRow);
 			}
 			const calculatedColumnsBinding = this._parentGrid.getColumns().reduce((array, column) => {
@@ -310,6 +311,7 @@ namespace OSFramework.DataGrid.Grid {
 
 			// Validation of row to prevent the default row key
 			if (row < 0) {
+				Logging.Log.error('DataSource', this.parentGrid, `Invalid row key: ${key}`);
 				throw new Error(Enum.ErrorMessages.Row_InvalidRowDataKey);
 			}
 
@@ -395,6 +397,11 @@ namespace OSFramework.DataGrid.Grid {
 			const row = this._getRowByKey(currentRowId);
 
 			if (!row) {
+				Logging.Log.error(
+					'DataSource',
+					this.parentGrid,
+					`Row not found (currentRowId: ${currentRowId}, newKey: ${newKey})`
+				);
 				throw new Error(Enum.ErrorMessages.Row_NotFound);
 			}
 

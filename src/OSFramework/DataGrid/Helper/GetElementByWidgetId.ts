@@ -4,6 +4,8 @@ namespace OSFramework.DataGrid.Helper {
 		const obj = document.getElementById(widgetId);
 
 		if (obj) return obj;
-		else throw new Error(`Object with name '${widgetId}' not found.`);
+
+		OSFramework.DataGrid.Logging.Log.error('Grid', null, `Object '${widgetId}' not found`);
+		throw new Error(`Object with name '${widgetId}' not found.`);
 	}
 }
