@@ -10,7 +10,8 @@ namespace OutSystems.GridAPI {
 	 * @return {*}  {string}
 	 */
 	export function GetVersion(): string {
-		return OSFramework.DataGrid.Constants.OSDataGridVersion;
+		const version = OSFramework.DataGrid.Constants.OSDataGridVersion;
+		return version;
 	}
 
 	/**
@@ -19,6 +20,7 @@ namespace OutSystems.GridAPI {
 	 * @return {*}  {string}
 	 */
 	export function GetWijmoFlexGridVersion(): string {
-		return OSFramework.DataGrid.Constants.WijmoFlexGridVersion;
+		const version = OSFramework.DataGrid.Constants.WijmoFlexGridVersion;
+		return version;
 	}
 }

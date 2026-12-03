@@ -76,7 +76,9 @@ namespace OutSystems.GridAPI.GridManager {
 				grid = gridMap.get(gridID);
 			} else {
 				//Search for last inserted grid containing widgetId
-				grid = Array.from(gridMap.values()).reverse().find((p) => p && p.equalsToID(gridID));
+				grid = Array.from(gridMap.values())
+					.reverse()
+					.find((p) => p?.equalsToID(gridID));
 			}
 
 			if (grid === undefined && raiseError) {
@@ -310,8 +312,9 @@ namespace OutSystems.GridAPI.GridManager {
 	 * @param {string} date example of date.
 	 */
 	export function SetDateSample(date: string): void {
+		const dateFormat = date.replace('13', 'dd').replace('10', 'MM').replace('1900', 'yyyy');
 		// eslint-disable-next-line @typescript-eslint/no-unused-vars
-		OutSystems.GridAPI.dateFormat = date.replace('13', 'dd').replace('10', 'MM').replace('1900', 'yyyy');
+		OutSystems.GridAPI.dateFormat = dateFormat;
 	}
 }
 
@@ -329,8 +332,10 @@ namespace GridAPI.GridManager {
 	 * @returns {*}  {Grid.IGrid} instance of the grid.
 	 */
 	export function CreateGrid(gridID: string, configs: string): OSFramework.DataGrid.Grid.IGrid {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.GridManager.CreateGrid()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.GridManager.CreateGrid()'`
 		);
 		return OutSystems.GridAPI.GridManager.CreateGrid(gridID, configs);
 	}
@@ -344,8 +349,10 @@ namespace GridAPI.GridManager {
 	 * @returns {*}  {Grid.IGrid} instance of the grid.
 	 */
 	export function GetGridById(gridID: string, raiseError = true): OSFramework.DataGrid.Grid.IGrid {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.GridManager.GetGridById()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.GridManager.GetGridById()'`
 		);
 		return OutSystems.GridAPI.GridManager.GetGridById(gridID, raiseError);
 	}
@@ -357,8 +364,10 @@ namespace GridAPI.GridManager {
 	 * @returns {*}  {Map<string, OSFramework.DataGrid.Grid.IGrid>}
 	 */
 	export function GetAllGridIdsInPage(): Array<string> {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.GridManager.GetAllGridIdsInPage()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.GridManager.GetAllGridIdsInPage()'`
 		);
 		return OutSystems.GridAPI.GridManager.GetAllGridIdsInPage();
 	}
@@ -370,8 +379,10 @@ namespace GridAPI.GridManager {
 	 * @returns {*}  {Grid.IGrid} instance of the active grid.
 	 */
 	export function GetActiveGrid(): OSFramework.DataGrid.Grid.IGrid {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.GridManager.GetActiveGrid()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.GridManager.GetActiveGrid()'`
 		);
 		return OutSystems.GridAPI.GridManager.GetActiveGrid();
 	}
@@ -384,8 +395,10 @@ namespace GridAPI.GridManager {
 	 * @returns {*}  {string} Changed lines in JSON format.
 	 */
 	export function GetChangesInGrid(gridID: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.GridManager.GetChangesInGrid()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.GridManager.GetChangesInGrid()'`
 		);
 		return OutSystems.GridAPI.GridManager.GetChangesInGrid(gridID);
 	}
@@ -399,8 +412,10 @@ namespace GridAPI.GridManager {
 	 * @returns {*}  {boolean} true if the grid was initialized.
 	 */
 	export function InitializeGrid(gridID: string, data = '{}'): boolean {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.GridManager.InitializeGrid()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.GridManager.InitializeGrid()'`
 		);
 		return OutSystems.GridAPI.GridManager.InitializeGrid(gridID, data);
 	}
@@ -413,8 +428,10 @@ namespace GridAPI.GridManager {
 	 * @param {boolean} [forceCleanInvalids=false] determines whether or not we should clean the validation marks.
 	 */
 	export function MarkChangesAsSaved(gridID: string, forceCleanInvalids = false): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.GridManager.MarkChangesAsSaved()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.GridManager.MarkChangesAsSaved()'`
 		);
 		return OutSystems.GridAPI.GridManager.MarkChangesAsSaved(gridID, forceCleanInvalids);
 	}
@@ -428,8 +445,10 @@ namespace GridAPI.GridManager {
 	 * @return {*}  {string}
 	 */
 	export function MarkChangesAsSavedByKey(gridID: string, rowKeys: string, forceCleanInvalids = false): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.GridManager.MarkChangesAsSavedByKey()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.GridManager.MarkChangesAsSavedByKey()'`
 		);
 		return OutSystems.GridAPI.GridManager.MarkChangesAsSavedByKey(gridID, rowKeys, forceCleanInvalids);
 	}
@@ -443,8 +462,10 @@ namespace GridAPI.GridManager {
 	 * @returns {*}  {boolean} true if the data was changed in the grid.
 	 */
 	export function SetGridData(gridID: string, data: string): boolean {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.GridManager.SetGridData()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.GridManager.SetGridData()'`
 		);
 		return OutSystems.GridAPI.GridManager.SetGridData(gridID, data);
 	}
@@ -456,8 +477,10 @@ namespace GridAPI.GridManager {
 	 * @param {string} gridID ID of the Grid to be destroyed.
 	 */
 	export function RemoveGrid(gridID: string): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.GridManager.RemoveGrid()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.GridManager.RemoveGrid()'`
 		);
 		return OutSystems.GridAPI.GridManager.RemoveGrid(gridID);
 	}
@@ -476,8 +499,10 @@ namespace GridAPI.GridManager {
 		// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types, @typescript-eslint/no-explicit-any
 		propertyValue: any
 	): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.GridManager.ChangeProperty()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.GridManager.ChangeProperty()'`
 		);
 		return OutSystems.GridAPI.GridManager.ChangeProperty(gridID, propertyName, propertyValue);
 	}
@@ -489,8 +514,10 @@ namespace GridAPI.GridManager {
 	 * @param {string} gridID ID of the Grid where the change will occur.
 	 */
 	export function ClearChanges(gridID: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.GridManager.ClearChanges()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.GridManager.ClearChanges()'`
 		);
 		return OutSystems.GridAPI.GridManager.ClearChanges(gridID);
 	}
@@ -502,8 +529,10 @@ namespace GridAPI.GridManager {
 	 * @param {string} gridID
 	 */
 	export function DestroyGrid(gridID: string): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.GridManager.DestroyGrid()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.GridManager.DestroyGrid()'`
 		);
 		return OutSystems.GridAPI.GridManager.DestroyGrid(gridID);
 	}
@@ -515,8 +544,10 @@ namespace GridAPI.GridManager {
 	 * @param {string} date example of date.
 	 */
 	export function SetDateSample(date: string): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.GridManager.SetDateSample()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.GridManager.SetDateSample()'`
 		);
 		return OutSystems.GridAPI.GridManager.SetDateSample(date);
 	}

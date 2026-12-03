@@ -90,6 +90,13 @@ namespace OSFramework.DataGrid.Column {
 			return undefined;
 		}
 
+		// The editor is a live Wijmo control, too big and too connected to be logged.
+		private _withoutEditor(source: object): object {
+			const copy: Record<string, unknown> = { ...source };
+			delete copy.editor;
+			return copy;
+		}
+
 		/**
 		 * Needs to run before building columns, to map Ids and Groups
 		 */
@@ -130,6 +137,8 @@ namespace OSFramework.DataGrid.Column {
 			this._configs.dataType = this.providerType;
 
 			this._preBuild();
+
+			Logging.Log.info('Column', this, 'Created', () => this.getLogConfig());
 		}
 
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/explicit-module-boundary-types
@@ -153,6 +162,7 @@ namespace OSFramework.DataGrid.Column {
 
 		public dispose(): void {
 			this._built = false;
+			Logging.Log.info('Column', this, 'Disposed');
 		}
 
 		public equalsToID(id: string): boolean {
@@ -162,6 +172,27 @@ namespace OSFramework.DataGrid.Column {
 				id === this._widgetId ||
 				id === this.config.binding
 			);
+		}
+
+		/**
+		 * Gets what the column received (config) and what was applied to the provider (providerConfig).
+		 * The editor is left out. It never includes the data shown by the grid.
+		 *
+		 * @returns {*}  {object}
+		 * @memberof AbstractColumn
+		 */
+		public getLogConfig(): object {
+			if (Logging.Log.isEnabled(Logging.LogLevel.Debug)) {
+				return {
+					columnType: this.columnType,
+					config: this._withoutEditor(this._configs),
+					isReady: this.isReady,
+					parentColumnId: this.parentColumnId,
+					providerConfig: this._withoutEditor(this.getProviderConfig()),
+				};
+			}
+			// Below Debug only what is not application configuration.
+			return { columnType: this.columnType, isReady: this.isReady, parentColumnId: this.parentColumnId };
 		}
 
 		public getProviderConfig(): DataGrid.Types.IColumnProviderConfigs {

@@ -98,8 +98,10 @@ namespace GridAPI.Auxiliary {
 	};
 
 	export function CreateApiResponse({ gridID, callback, errorCode, hasValue = false }: APIHandler): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Auxiliary.CreateApiResponse()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Auxiliary.CreateApiResponse()'`
 		);
 
 		return OutSystems.GridAPI.Auxiliary.CreateApiResponse({
@@ -116,8 +118,10 @@ namespace GridAPI.Auxiliary {
 	 * @returns hashcode to the str
 	 */
 	export function GetHashCode(str: string): number {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Auxiliary.GetHashCode()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Auxiliary.GetHashCode()'`
 		);
 		return OutSystems.GridAPI.Auxiliary.GetHashCode(str);
 	}

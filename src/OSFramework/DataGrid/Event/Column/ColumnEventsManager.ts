@@ -16,6 +16,40 @@ namespace OSFramework.DataGrid.Event.Column {
 			this._column = column;
 		}
 
+		private _getLogDetails(
+			eventType: ColumnEventType,
+			value: string,
+			oldValue: string,
+			rowNumber: number
+		): Record<string, unknown> {
+			const details: Record<string, unknown> = {
+				columnId: this._column.widgetId,
+				gridId: this._column.grid.widgetId,
+			};
+			// Values (the clicked row, the old and new cell values) are only logged at Debug level.
+			const withValues = Logging.Log.isEnabled(Logging.LogLevel.Debug);
+
+			switch (eventType) {
+				case ColumnEventType.ActionClick:
+				case ColumnEventType.ImageClick:
+					if (withValues) {
+						details.row = value;
+					}
+					break;
+				case ColumnEventType.OnCellValueChange:
+					details.rowNumber = rowNumber;
+					if (withValues) {
+						details.newValue = value;
+						details.oldValue = oldValue;
+					}
+					break;
+				case ColumnEventType.OnColumnReorder:
+					details.index = this._column.provider.index;
+					break;
+			}
+			return details;
+		}
+
 		protected getInstanceOfEventType(eventType: ColumnEventType): Event.IEvent<string> {
 			let event: Event.IEvent<string>;
 
@@ -46,6 +80,12 @@ namespace OSFramework.DataGrid.Event.Column {
 		 * @param rowNumber (Optional) Number of the row in which the event ocurrs.
 		 */
 		public trigger(eventType: ColumnEventType, value: string, oldValue?: string, rowNumber?: number): void {
+			// Checked here too, so the function that builds the details is not even created while logging is off.
+			if (Logging.Log.isEnabled(Logging.LogLevel.Info)) {
+				this.logRaised('ColumnEvents', this._column, eventType, () =>
+					this._getLogDetails(eventType, value, oldValue, rowNumber)
+				);
+			}
 			if (this.events.has(eventType)) {
 				const handlerEvent = this.events.get(eventType);
 

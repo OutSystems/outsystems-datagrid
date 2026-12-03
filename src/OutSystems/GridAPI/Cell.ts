@@ -159,8 +159,10 @@ namespace GridAPI.Cells {
 		isValid: boolean,
 		errorMessage: string
 	): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Cells.SetValidationStatus()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Cells.SetValidationStatus()'`
 		);
 		return OutSystems.GridAPI.Cells.SetValidationStatus(gridID, rowIndex, columnID, isValid, errorMessage);
 	}
@@ -179,8 +181,10 @@ namespace GridAPI.Cells {
 		columnID: string,
 		triggerOnCellValueChange = true
 	): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Cells.ValidateCell()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Cells.ValidateCell()'`
 		);
 		return OutSystems.GridAPI.Cells.ValidateCell(gridID, rowIndex, columnID, triggerOnCellValueChange);
 	}
@@ -193,8 +197,10 @@ namespace GridAPI.Cells {
 	 * @param {number} rowIndex Index of the row that contains the cells to be validated.
 	 */
 	export function ValidateRow(gridID: string, rowIndex: number): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Cells.ValidateRow()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Cells.ValidateRow()'`
 		);
 		return OutSystems.GridAPI.Cells.ValidateRow(gridID, rowIndex);
 	}
@@ -218,8 +224,10 @@ namespace GridAPI.Cells {
 		showDirtyMark = true,
 		triggerOnCellValueChange = true
 	): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Cells.SetCellData()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Cells.SetCellData()'`
 		);
 		return OutSystems.GridAPI.Cells.SetCellData(
 			gridID,

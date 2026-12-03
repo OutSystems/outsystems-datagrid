@@ -186,8 +186,10 @@ namespace GridAPI.Styling {
 	 * @param {string} className
 	 */
 	export function SetCellCssClass(gridID: string, columnID: string, rowIndex: number, className: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Styling.SetCellCssClass()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Styling.SetCellCssClass()'`
 		);
 		return OutSystems.GridAPI.Styling.SetCellCssClass(gridID, columnID, rowIndex, className);
 	}
@@ -198,22 +200,28 @@ namespace GridAPI.Styling {
 		cssClass: string,
 		applyToHeader: boolean
 	): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Styling.SetColumnCssClass()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Styling.SetColumnCssClass()'`
 		);
 		return OutSystems.GridAPI.Styling.SetColumnCssClass(gridID, columnID, cssClass, applyToHeader);
 	}
 
 	export function RemoveAllCssClassesFromCell(gridID: string, columnID: string, rowIndex: number): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Styling.RemoveAllCssClassesFromCell()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Styling.RemoveAllCssClassesFromCell()'`
 		);
 		return OutSystems.GridAPI.Styling.RemoveAllCssClassesFromCell(gridID, columnID, rowIndex);
 	}
 
 	export function RemoveColumnCssClass(gridID: string, columnID: string, cssClass: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Styling.RemoveColumnCssClass()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Styling.RemoveColumnCssClass()'`
 		);
 		return OutSystems.GridAPI.Styling.RemoveColumnCssClass(gridID, columnID, cssClass);
 	}
@@ -224,8 +232,10 @@ namespace GridAPI.Styling {
 		wordWrapValue: boolean,
 		dynamicHeight: boolean
 	): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Styling.SetColumnWordWrap()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Styling.SetColumnWordWrap()'`
 		);
 		return OutSystems.GridAPI.Styling.SetColumnWordWrap(gridID, columnID, wordWrapValue, dynamicHeight);
 	}

@@ -402,8 +402,10 @@ namespace GridAPI.Pagination {
 	 * @returns {*}  {void}
 	 */
 	export function ChangePageSize(gridID: string, n: number): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Pagination.ChangePageSize()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Pagination.ChangePageSize()'`
 		);
 		return OutSystems.GridAPI.Pagination.ChangePageSize(gridID, n);
 	}
@@ -417,8 +419,10 @@ namespace GridAPI.Pagination {
 	 * @param {number} buttonQuantity
 	 */
 	export function CreatePageButtons(gridID: string, phID: string, buttonQuantity: number): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Pagination.CreatePageButtons()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Pagination.CreatePageButtons()'`
 		);
 		return OutSystems.GridAPI.Pagination.CreatePageButtons(gridID, phID, buttonQuantity);
 	}
@@ -431,8 +435,10 @@ namespace GridAPI.Pagination {
 	 * @return {*}  {string} Stringified JSON structure containing Index of the current page, error message and code, and success boolean
 	 */
 	export function GetCurrentPage(gridID: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Pagination.GetCurrentPage()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Pagination.GetCurrentPage()'`
 		);
 		return OutSystems.GridAPI.Pagination.GetCurrentPage(gridID);
 	}
@@ -445,8 +451,10 @@ namespace GridAPI.Pagination {
 	 * @returns {*}  {void}
 	 */
 	export function MoveToFirstPage(gridID: string): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Pagination.MoveToFirstPage()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Pagination.MoveToFirstPage()'`
 		);
 		return OutSystems.GridAPI.Pagination.MoveToFirstPage(gridID);
 	}
@@ -459,8 +467,10 @@ namespace GridAPI.Pagination {
 	 * @returns {*}  {void}
 	 */
 	export function MoveToLastPage(gridID: string): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Pagination.MoveToLastPage()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Pagination.MoveToLastPage()'`
 		);
 		return OutSystems.GridAPI.Pagination.MoveToLastPage(gridID);
 	}
@@ -473,8 +483,10 @@ namespace GridAPI.Pagination {
 	 * @returns {*}  {void}
 	 */
 	export function MoveToNextPage(gridID: string): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Pagination.MoveToNextPage()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Pagination.MoveToNextPage()'`
 		);
 		return OutSystems.GridAPI.Pagination.MoveToNextPage(gridID);
 	}
@@ -488,8 +500,10 @@ namespace GridAPI.Pagination {
 	 * @returns {*}  {string} Stringified JSON structure containing error message and code, and success boolean
 	 */
 	export function MoveToPage(gridID: string, n: number): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Pagination.MoveToPage()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Pagination.MoveToPage()'`
 		);
 		return OutSystems.GridAPI.Pagination.MoveToPage(gridID, n);
 	}
@@ -502,8 +516,10 @@ namespace GridAPI.Pagination {
 	 * @returns {*}  {void}
 	 */
 	export function MoveToPreviousPage(gridID: string): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Pagination.MoveToPreviousPage()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Pagination.MoveToPreviousPage()'`
 		);
 		return OutSystems.GridAPI.Pagination.MoveToPreviousPage(gridID);
 	}
@@ -516,8 +532,10 @@ namespace GridAPI.Pagination {
 	 * @param {string} phID
 	 */
 	export function RegisterCurrentPageLabel(gridID: string, phID: string): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Pagination.RegisterCurrentPageLabel()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Pagination.RegisterCurrentPageLabel()'`
 		);
 		return OutSystems.GridAPI.Pagination.RegisterCurrentPageLabel(gridID, phID);
 	}
@@ -530,8 +548,10 @@ namespace GridAPI.Pagination {
 	 * @param {string} phID
 	 */
 	export function RegisterPageCountLabel(gridID: string, phID: string): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Pagination.RegisterPageCountLabel()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Pagination.RegisterPageCountLabel()'`
 		);
 		return OutSystems.GridAPI.Pagination.RegisterPageCountLabel(gridID, phID);
 	}
@@ -544,8 +564,10 @@ namespace GridAPI.Pagination {
 	 * @param {string} phID
 	 */
 	export function RegisterPageSizeLabel(gridID: string, phID: string): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Pagination.RegisterPageSizeLabel()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Pagination.RegisterPageSizeLabel()'`
 		);
 		return OutSystems.GridAPI.Pagination.RegisterPageSizeLabel(gridID, phID);
 	}
@@ -558,8 +580,10 @@ namespace GridAPI.Pagination {
 	 * @param {string} phID
 	 */
 	export function RegisterRowEndLabel(gridID: string, phID: string): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Pagination.RegisterRowEndLabel()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Pagination.RegisterRowEndLabel()'`
 		);
 		return OutSystems.GridAPI.Pagination.RegisterRowEndLabel(gridID, phID);
 	}
@@ -572,8 +596,10 @@ namespace GridAPI.Pagination {
 	 * @param {string} phID
 	 */
 	export function RegisterRowStartLabel(gridID: string, phID: string): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Pagination.RegisterRowStartLabel()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Pagination.RegisterRowStartLabel()'`
 		);
 		return OutSystems.GridAPI.Pagination.RegisterRowStartLabel(gridID, phID);
 	}
@@ -586,8 +612,10 @@ namespace GridAPI.Pagination {
 	 * @param {string} phID
 	 */
 	export function RegisterRowTotalLabel(gridID: string, phID: string): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Pagination.RegisterRowTotalLabel()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Pagination.RegisterRowTotalLabel()'`
 		);
 		return OutSystems.GridAPI.Pagination.RegisterRowTotalLabel(gridID, phID);
 	}

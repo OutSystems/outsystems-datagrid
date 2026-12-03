@@ -35,8 +35,10 @@ namespace GridAPI.ColumnManager.Events {
 		// eslint-disable-next-line
 		callback: OSFramework.DataGrid.Callbacks.OSColumn.ClickEvent
 	): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ColumnManager.Events.Subscribe()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ColumnManager.Events.Subscribe()'`
 		);
 		return OutSystems.GridAPI.ColumnManager.Events.Subscribe(columnID, eventName, callback);
 	}

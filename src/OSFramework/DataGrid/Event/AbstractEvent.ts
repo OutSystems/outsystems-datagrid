@@ -21,6 +21,10 @@ namespace OSFramework.DataGrid.Event {
 			this._handlers.push(handler);
 		}
 
+		public getHandlersCount(): number {
+			return this._handlers.length;
+		}
+
 		public hasHandlers(): boolean {
 			return this._handlers.length > 0;
 		}

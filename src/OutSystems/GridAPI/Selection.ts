@@ -281,43 +281,55 @@ namespace OutSystems.GridAPI.Selection {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 namespace GridAPI.Selection {
 	export function GetAllSelections(gridID: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Selection.GetAllSelections()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Selection.GetAllSelections()'`
 		);
 		return OutSystems.GridAPI.Selection.GetAllSelections(gridID);
 	}
 
 	export function GetAllSelectionsData(gridID: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Selection.GetAllSelectionsData()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Selection.GetAllSelectionsData()'`
 		);
 		return OutSystems.GridAPI.Selection.GetAllSelectionsData(gridID);
 	}
 
 	export function GetCheckedRowsData(gridID: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Selection.GetCheckedRowsData()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Selection.GetCheckedRowsData()'`
 		);
 		return OutSystems.GridAPI.Selection.GetCheckedRowsData(gridID);
 	}
 
 	export function GetSelectedRowsCount(gridID: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Selection.GetSelectedRowsCount()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Selection.GetSelectedRowsCount()'`
 		);
 		return OutSystems.GridAPI.Selection.GetSelectedRowsCount(gridID);
 	}
 
 	export function GetSelectedRowsData(gridID: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Selection.GetSelectedRowsData()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Selection.GetSelectedRowsData()'`
 		);
 		return OutSystems.GridAPI.Selection.GetSelectedRowsData(gridID);
 	}
 
 	export function HasSelectedRows(gridID: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Selection.HasSelectedRows()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Selection.HasSelectedRows()'`
 		);
 		return OutSystems.GridAPI.Selection.HasSelectedRows(gridID);
 	}

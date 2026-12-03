@@ -341,8 +341,10 @@ namespace GridAPI.Rows {
 	 * @param {string} className CSS class to add to the row.
 	 */
 	export function AddClass(gridID: string, rowNumber: number, className: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Rows.AddClass()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Rows.AddClass()'`
 		);
 		return OutSystems.GridAPI.Rows.AddClass(gridID, rowNumber, className);
 	}
@@ -355,8 +357,10 @@ namespace GridAPI.Rows {
 	 * @returns {*}  {string} Resulting code and message in JSON format
 	 */
 	export function AddRows(gridID: string, numberOfRows = 1): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Rows.AddRows()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Rows.AddRows()'`
 		);
 		return OutSystems.GridAPI.Rows.AddRows(gridID, numberOfRows);
 	}
@@ -370,8 +374,10 @@ namespace GridAPI.Rows {
 	 * @returns {*}  {string} Resulting code and message in JSON format
 	 */
 	export function GetRowData(gridID: string, rowNumber: number): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Rows.GetRowData()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Rows.GetRowData()'`
 		);
 		return OutSystems.GridAPI.Rows.GetRowData(gridID, rowNumber);
 	}
@@ -385,8 +391,10 @@ namespace GridAPI.Rows {
 	 * @returns {*}  {string} Resulting code and message in JSON format
 	 */
 	export function GetRowNumberByKey(gridID: string, key: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Rows.GetRowNumberByKey()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Rows.GetRowNumberByKey()'`
 		);
 		return OutSystems.GridAPI.Rows.GetRowNumberByKey(gridID, key);
 	}
@@ -398,8 +406,10 @@ namespace GridAPI.Rows {
 	 * @param {number} rowNumber Number of the row in which all CSS classes are going to be removed.
 	 */
 	export function RemoveAllClasses(gridID: string, rowNumber: number): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Rows.RemoveAllClasses()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Rows.RemoveAllClasses()'`
 		);
 		return OutSystems.GridAPI.Rows.RemoveAllClasses(gridID, rowNumber);
 	}
@@ -413,8 +423,10 @@ namespace GridAPI.Rows {
 	 * @param {string} className CSS class to remove from the row.
 	 */
 	export function RemoveClass(gridID: string, rowNumber: number, className: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Rows.RemoveClass()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Rows.RemoveClass()'`
 		);
 		return OutSystems.GridAPI.Rows.RemoveClass(gridID, rowNumber, className);
 	}
@@ -427,8 +439,10 @@ namespace GridAPI.Rows {
 	 * @returns {*}  {string} Resulting code and message in JSON format
 	 */
 	export function RemoveRowsByNumberOrKey(gridID: string, rowNumbers: string, rowKeys: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Rows.RemoveRowsByNumberOrKey()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Rows.RemoveRowsByNumberOrKey()'`
 		);
 		return OutSystems.GridAPI.Rows.RemoveRowsByNumberOrKey(gridID, rowNumbers, rowKeys);
 	}
@@ -441,8 +455,10 @@ namespace GridAPI.Rows {
 	 * @returns {*}  {string} Resulting code and message in JSON format
 	 */
 	export function RemoveRows(gridID: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Rows.RemoveRows()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Rows.RemoveRows()'`
 		);
 		return OutSystems.GridAPI.Rows.RemoveRows(gridID);
 	}
@@ -455,8 +471,10 @@ namespace GridAPI.Rows {
 	 * @param {number} startIndex New row start index.
 	 */
 	export function UpdateAddedRowKey(gridID: string, currentRowId: string, newKey: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Rows.UpdateAddedRowKey()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Rows.UpdateAddedRowKey()'`
 		);
 		return OutSystems.GridAPI.Rows.UpdateAddedRowKey(gridID, currentRowId, newKey);
 	}
@@ -469,8 +487,10 @@ namespace GridAPI.Rows {
 	 * @param {number} startIndex New row start index.
 	 */
 	export function UpdateStartingRowHeader(gridID: string, startIndex: number): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Rows.UpdateStartingRowHeader()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Rows.UpdateStartingRowHeader()'`
 		);
 		return OutSystems.GridAPI.Rows.UpdateStartingRowHeader(gridID, startIndex);
 	}
@@ -493,8 +513,10 @@ namespace GridAPI.Rows {
 		isValid: boolean,
 		errorMessage: string
 	): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Rows.SetValidationStatusByKey()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Rows.SetValidationStatusByKey()'`
 		);
 		return OutSystems.GridAPI.Rows.SetValidationStatusByKey(gridID, rowKey, columnID, isValid, errorMessage);
 	}
@@ -507,8 +529,10 @@ namespace GridAPI.Rows {
 	 * @param {boolean} allowRowDragging Allow the rows to be dragged.
 	 */
 	export function ToggleRowDragging(gridID: string, allowRowDragging: boolean): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Rows.ToggleRowDragging()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Rows.ToggleRowDragging()'`
 		);
 		return OutSystems.GridAPI.Rows.ToggleRowDragging(gridID, allowRowDragging);
 	}

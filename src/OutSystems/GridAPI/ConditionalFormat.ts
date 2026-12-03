@@ -104,8 +104,10 @@ namespace GridAPI.ConditionalFormat {
 		binding: string,
 		rules: Array<OSFramework.DataGrid.OSStructure.ConditionalFormat>
 	): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ConditionalFormat.AddConditionalFormat()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ConditionalFormat.AddConditionalFormat()'`
 		);
 		return OutSystems.GridAPI.ConditionalFormat.AddConditionalFormat(gridID, binding, rules);
 	}
@@ -118,8 +120,10 @@ namespace GridAPI.ConditionalFormat {
 	 * @param {string} binding Column binding
 	 */
 	export function RemoveConditionalFormat(gridID: string, binding: string): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ConditionalFormat.RemoveConditionalFormat()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ConditionalFormat.RemoveConditionalFormat()'`
 		);
 		return OutSystems.GridAPI.ConditionalFormat.RemoveConditionalFormat(gridID, binding);
 	}
