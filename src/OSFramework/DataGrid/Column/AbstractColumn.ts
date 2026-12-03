@@ -156,6 +156,7 @@ namespace OSFramework.DataGrid.Column {
 					this.applyConfigs();
 				}
 			} else {
+				Logging.Log.error('Column', this, `changeProperty - Property '${propertyName}' can't be changed.`);
 				throw new Error(`changeProperty - Property '${propertyName}' can't be changed.`);
 			}
 		}
