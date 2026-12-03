@@ -7,6 +7,7 @@ namespace OutSystems.GridAPI.View {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	export function GetViewLayout(gridID: string): string {
 		Performance.SetMark('View.GetViewLayout');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.View', gridID, 'GetViewLayout');
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -31,6 +32,7 @@ namespace OutSystems.GridAPI.View {
 	// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types, @typescript-eslint/no-explicit-any
 	export function SetViewLayout(gridID: string, config: any): any {
 		Performance.SetMark('View.SetViewLayout');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.View', gridID, 'SetViewLayout', () => ({ config }));
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -53,6 +55,7 @@ namespace OutSystems.GridAPI.View {
 	 */
 	export function GetColumnsOrder(gridID: string): string {
 		Performance.SetMark('View.GetColumnsOrder');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.View', gridID, 'GetColumnsOrder');
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,

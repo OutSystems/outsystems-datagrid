@@ -9,6 +9,7 @@ namespace OutSystems.GridAPI.Rows {
 	 */
 	export function AddClass(gridID: string, rowNumber: number, className: string): string {
 		Performance.SetMark('Rows.AddClass');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Rows', gridID, 'AddClass', () => ({ rowNumber, className }));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedAddClass,
@@ -32,6 +33,7 @@ namespace OutSystems.GridAPI.Rows {
 	 */
 	export function AddRows(gridID: string, numberOfRows = 1): string {
 		Performance.SetMark('Rows.AddRows');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Rows', gridID, 'AddRows', () => ({ numberOfRows }));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedAddRow,
@@ -56,6 +58,7 @@ namespace OutSystems.GridAPI.Rows {
 	 */
 	export function GetRowData(gridID: string, rowNumber: number): string {
 		Performance.SetMark('Rows.GetRowData');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Rows', gridID, 'GetRowData', () => ({ rowNumber }));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedGetRowData,
@@ -81,6 +84,7 @@ namespace OutSystems.GridAPI.Rows {
 	 */
 	export function GetRowNumberByKey(gridID: string, key: string): string {
 		Performance.SetMark('Rows.GetRowNumberByKey');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Rows', gridID, 'GetRowNumberByKey', () => ({ key }));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedGetRowNumberByKey,
@@ -109,6 +113,7 @@ namespace OutSystems.GridAPI.Rows {
 	 */
 	export function RemoveAllClasses(gridID: string, rowNumber: number): string {
 		Performance.SetMark('Rows.RemoveAllClasses');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Rows', gridID, 'RemoveAllClasses', () => ({ rowNumber }));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedRemoveAllClasses,
@@ -133,6 +138,10 @@ namespace OutSystems.GridAPI.Rows {
 	 */
 	export function RemoveClass(gridID: string, rowNumber: number, className: string): string {
 		Performance.SetMark('Rows.RemoveClass');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Rows', gridID, 'RemoveClass', () => ({
+			rowNumber,
+			className,
+		}));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedRemoveClass,
@@ -157,6 +166,10 @@ namespace OutSystems.GridAPI.Rows {
 	 */
 	export function RemoveRowsByNumberOrKey(gridID: string, rowNumbers: string, rowKeys: string): string {
 		Performance.SetMark('Rows.RemoveRowsByNumberOrKey');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Rows', gridID, 'RemoveRowsByNumberOrKey', () => ({
+			rowNumbers,
+			rowKeys,
+		}));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedRemoveRowList,
@@ -185,6 +198,7 @@ namespace OutSystems.GridAPI.Rows {
 	 */
 	export function RemoveRows(gridID: string): string {
 		Performance.SetMark('Rows.RemoveRows');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Rows', gridID, 'RemoveRows');
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -208,6 +222,10 @@ namespace OutSystems.GridAPI.Rows {
 	 */
 	export function UpdateAddedRowKey(gridID: string, currentRowId: string, newKey: string): string {
 		Performance.SetMark('Rows.UpdateAddedRowKey');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Rows', gridID, 'UpdateAddedRowKey', () => ({
+			currentRowId,
+			newKey,
+		}));
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -238,6 +256,9 @@ namespace OutSystems.GridAPI.Rows {
 	 */
 	export function UpdateStartingRowHeader(gridID: string, startIndex: number): string {
 		Performance.SetMark('Rows.UpdateStartingRowHeader');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Rows', gridID, 'UpdateStartingRowHeader', () => ({
+			startIndex,
+		}));
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -276,6 +297,12 @@ namespace OutSystems.GridAPI.Rows {
 		errorMessage: string
 	): string {
 		Performance.SetMark('Rows.SetValidationStatusByKey');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Rows', gridID, 'SetValidationStatusByKey', () => ({
+			rowKey,
+			columnID,
+			isValid,
+			errorMessage,
+		}));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedSetValidationStatusByKey,
@@ -307,6 +334,9 @@ namespace OutSystems.GridAPI.Rows {
 	 */
 	export function ToggleRowDragging(gridID: string, allowRowDragging: boolean): string {
 		Performance.SetMark('Rows.ToggleRowDragging');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Rows', gridID, 'ToggleRowDragging', () => ({
+			allowRowDragging,
+		}));
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,

@@ -10,6 +10,7 @@ namespace OutSystems.GridAPI.ColumnFreeze {
 	 */
 	export function Freeze(gridID: string, n?: number): string {
 		Performance.SetMark('ColumnFreeze.freeze');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.ColumnFreeze', gridID, 'Freeze', () => ({ n }));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedFreezeColumns,
@@ -30,6 +31,7 @@ namespace OutSystems.GridAPI.ColumnFreeze {
 	 */
 	export function IsFrozen(gridID: string): string {
 		Performance.SetMark('ColumnFreeze.isFrozen');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.ColumnFreeze', gridID, 'IsFrozen');
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedHasFrozenColumns,
@@ -50,6 +52,7 @@ namespace OutSystems.GridAPI.ColumnFreeze {
 	 */
 	export function Unfreeze(gridID: string): string {
 		Performance.SetMark('ColumnFreeze.unfreeze');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.ColumnFreeze', gridID, 'Unfreeze');
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedUnfreezeColumns,

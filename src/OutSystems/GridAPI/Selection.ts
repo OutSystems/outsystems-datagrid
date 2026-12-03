@@ -1,6 +1,7 @@
 namespace OutSystems.GridAPI.Selection {
 	export function GetAllSelections(gridID: string): string {
 		Performance.SetMark('Selection.GetAllSelections');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Selection', gridID, 'GetAllSelections');
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -24,6 +25,7 @@ namespace OutSystems.GridAPI.Selection {
 
 	export function GetAllSelectionsData(gridID: string): string {
 		Performance.SetMark('Selection.GetAllSelectionsData');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Selection', gridID, 'GetAllSelectionsData');
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -48,6 +50,7 @@ namespace OutSystems.GridAPI.Selection {
 
 	export function GetCheckedRowsData(gridID: string): string {
 		Performance.SetMark('Selection.GetCheckedRowsData');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Selection', gridID, 'GetCheckedRowsData');
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -71,6 +74,7 @@ namespace OutSystems.GridAPI.Selection {
 
 	export function GetSelectedRowsCount(gridID: string): string {
 		Performance.SetMark('Selection.GetSelectedRowsCount');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Selection', gridID, 'GetSelectedRowsCount');
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -95,6 +99,7 @@ namespace OutSystems.GridAPI.Selection {
 
 	export function GetSelectedRowsData(gridID: string): string {
 		Performance.SetMark('Selection.GetSelectedRowsData');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Selection', gridID, 'GetSelectedRowsData');
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -118,6 +123,7 @@ namespace OutSystems.GridAPI.Selection {
 
 	export function GetSelectionAverage(gridID: string): string {
 		Performance.SetMark('Selection.GetSelectionAverage');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Selection', gridID, 'GetSelectionAverage');
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -142,6 +148,7 @@ namespace OutSystems.GridAPI.Selection {
 
 	export function GetSelectionCount(gridID: string): string {
 		Performance.SetMark('Selection.GetSelectionCount');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Selection', gridID, 'GetSelectionCount');
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -166,6 +173,7 @@ namespace OutSystems.GridAPI.Selection {
 
 	export function GetSelectionMax(gridID: string): string {
 		Performance.SetMark('Selection.GetSelectionMax');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Selection', gridID, 'GetSelectionMax');
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -190,6 +198,7 @@ namespace OutSystems.GridAPI.Selection {
 
 	export function GetSelectionMin(gridID: string): string {
 		Performance.SetMark('Selection.GetSelectionMin');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Selection', gridID, 'GetSelectionMin');
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -214,6 +223,7 @@ namespace OutSystems.GridAPI.Selection {
 
 	export function GetSelectionSum(gridID: string): string {
 		Performance.SetMark('Selection.GetSelectionSum');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Selection', gridID, 'GetSelectionSum');
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -238,6 +248,7 @@ namespace OutSystems.GridAPI.Selection {
 
 	export function HasSelectedRows(gridID: string): string {
 		Performance.SetMark('Selection.HasSelectedRows');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Selection', gridID, 'HasSelectedRows');
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -261,6 +272,10 @@ namespace OutSystems.GridAPI.Selection {
 
 	export function SetRowAsSelected(gridID: string, rowsIndex: number[], isSelected = true): string {
 		Performance.SetMark('Selection.SelectRows');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Selection', gridID, 'SetRowAsSelected', () => ({
+			rowsIndex,
+			isSelected,
+		}));
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
