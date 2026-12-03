@@ -26,6 +26,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 			if (column) {
 				column.provider.allowMerging = allowMerge;
 			} else {
+				OSFramework.DataGrid.Logging.Log.error(
+					'ColumnCellMerging',
+					this._grid,
+					`Column not found (columnID: ${columnID})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Column_NotFound);
 			}
 		}

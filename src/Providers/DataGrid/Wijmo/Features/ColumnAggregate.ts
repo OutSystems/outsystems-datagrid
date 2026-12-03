@@ -95,10 +95,20 @@ namespace Providers.DataGrid.Wijmo.Feature {
 			const column = this._grid.getColumn(columnID);
 
 			if (!column) {
+				OSFramework.DataGrid.Logging.Log.error(
+					'ColumnAggregate',
+					this._grid,
+					`Invalid column (columnID: ${columnID})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.InvalidColumnIdentifier);
 			}
 
 			if (column.provider.aggregate === wijmo.Aggregate.None) {
+				OSFramework.DataGrid.Logging.Log.error(
+					'ColumnAggregate',
+					this._grid,
+					`Aggregate not found (columnID: ${columnID})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Aggregate_NotFound);
 			}
 
@@ -106,6 +116,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 				column.columnType === OSFramework.DataGrid.Enum.ColumnType.Number ||
 				column.columnType === OSFramework.DataGrid.Enum.ColumnType.Currency
 			)) {
+				OSFramework.DataGrid.Logging.Log.error(
+					'ColumnAggregate',
+					this._grid,
+					`Conditional format not allowed on a ${column.columnType} column (columnID: ${columnID})`
+				);
 				throw new Error(
 					`It seems you are trying to add the conditional format to a ${column.columnType}Column's aggregate. This is not allowed, try to use Number and Currency column instead.`
 				);

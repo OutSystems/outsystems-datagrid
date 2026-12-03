@@ -144,6 +144,7 @@ namespace Providers.DataGrid.Wijmo.Feature {
 			state: any
 		): void {
 			if (state === '') {
+				OSFramework.DataGrid.Logging.Log.error('View', this._grid, 'Invalid view config');
 				throw new Error('It seems you are not passing a valid config.');
 			}
 

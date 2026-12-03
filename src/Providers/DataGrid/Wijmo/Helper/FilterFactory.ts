@@ -125,7 +125,12 @@ namespace Providers.DataGrid.Wijmo.Helper.FilterFactory {
 						);
 						break;
 					default:
-						throw `Filter type ${activeFilter.filterTypeId} not supported.`;
+						OSFramework.DataGrid.Logging.Log.error(
+							'FilterFactory',
+							null,
+							`Filter type ${activeFilter.filterTypeId} is not supported`
+						);
+						throw new Error(`Filter type ${activeFilter.filterTypeId} not supported.`);
 				}
 
 				activeFilters.push(activeFilter);

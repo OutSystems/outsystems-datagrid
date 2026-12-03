@@ -57,6 +57,7 @@ namespace Providers.DataGrid.Wijmo.Grid {
 					(item) => String(OSFramework.DataGrid.Helper.GetByPath(item.dataItem, this.config.keyBinding)) === element
 				);
 				if (!row) {
+					OSFramework.DataGrid.Logging.Log.error('Grid', this, `Row not found (rowKey: ${element})`);
 					throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Row_NotFound);
 				}
 				this._provider.itemsSource.itemsEdited.remove(row.dataItem);
@@ -182,7 +183,8 @@ namespace Providers.DataGrid.Wijmo.Grid {
 					this.features.columnAggregate.setState(value);
 					return;
 				default:
-					throw Error(`changeProperty - Property '${propertyName}' can't be changed.`);
+					OSFramework.DataGrid.Logging.Log.error('Grid', this, `Property '${propertyName}' can't be changed`);
+					throw new Error(`changeProperty - Property '${propertyName}' can't be changed.`);
 			}
 		}
 		/**
@@ -217,10 +219,16 @@ namespace Providers.DataGrid.Wijmo.Grid {
 		public clearAllChangesByRowKeys(rowKeys: Array<string>, forceClearValidationMarks: boolean): void {
 			//if the row keys array is empty we will throw an error
 			if (rowKeys.length === 0) {
+				OSFramework.DataGrid.Logging.Log.error('Grid', this, `Empty rows list (rowKeys: ${rowKeys.length})`);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Row_EmptyList);
 			}
 			//if the row keys array as empty keys we will throw an error
 			if (rowKeys.indexOf('') > -1 || rowKeys.indexOf(null) > -1 || rowKeys.indexOf(undefined) > -1) {
+				OSFramework.DataGrid.Logging.Log.error(
+					'Grid',
+					this,
+					`Rows list has empty values (rowKeys: ${rowKeys.length})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Row_ListEmptyValues);
 			}
 
@@ -237,6 +245,7 @@ namespace Providers.DataGrid.Wijmo.Grid {
 						);
 
 						if (row === -1) {
+							OSFramework.DataGrid.Logging.Log.error('Grid', this, `Row not found (rowKey: ${element})`);
 							throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Row_NotFound);
 						}
 
@@ -303,6 +312,7 @@ namespace Providers.DataGrid.Wijmo.Grid {
 		}
 
 		public setCellError(/*binding: string, row: number, message: string*/): void {
+			OSFramework.DataGrid.Logging.Log.error('Grid', this, 'setCellError is not implemented');
 			throw new Error('Method not implemented.');
 		}
 

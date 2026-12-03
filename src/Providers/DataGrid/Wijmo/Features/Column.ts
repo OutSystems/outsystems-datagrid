@@ -40,6 +40,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 			if (column) {
 				column.provider.header = header;
 			} else {
+				OSFramework.DataGrid.Logging.Log.error(
+					'Column',
+					this._grid,
+					`Column not found (columnBinding: ${columnBinding})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Column_NotFound);
 			}
 		}
