@@ -47,6 +47,7 @@ namespace OutSystems.GridAPI.GridManager {
 			);
 
 			if (gridMap.has(gridID)) {
+				OSFramework.DataGrid.Logging.Log.error('GridAPI.GridManager', gridID, 'Grid already registered');
 				throw new Error(`There is already a grid registered under id:${gridID}`);
 			}
 
@@ -83,6 +84,7 @@ namespace OutSystems.GridAPI.GridManager {
 			}
 
 			if (grid === undefined && raiseError) {
+				OSFramework.DataGrid.Logging.Log.error('GridAPI.GridManager', gridID, 'Grid not found');
 				throw new Error(`Grid id:${gridID} not found`);
 			}
 

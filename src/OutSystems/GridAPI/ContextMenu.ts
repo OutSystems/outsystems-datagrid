@@ -74,11 +74,21 @@ namespace OutSystems.GridAPI.ContextMenu {
 				);
 			} else {
 				//the grid was not found
-				throw `The context menu item ${label} is being placed in a grid that doesn't exist`;
+				OSFramework.DataGrid.Logging.Log.error(
+					'GridAPI.ContextMenu',
+					gridID,
+					`Menu item placed in a grid that does not exist (menuItemId: ${menuItemId})`
+				);
+				throw new Error(`The context menu item ${label} is being placed in a grid that doesn't exist`);
 			}
 		} else {
 			//the block is put uncorrectly outside the grid
-			throw `The context menu item ${label} is not placed correctly in the grid`;
+			OSFramework.DataGrid.Logging.Log.error(
+				'GridAPI.ContextMenu',
+				null,
+				`Menu item placed outside a grid (menuItemId: ${menuItemId})`
+			);
+			throw new Error(`The context menu item ${label} is not placed correctly in the grid`);
 		}
 	}
 
@@ -108,9 +118,19 @@ namespace OutSystems.GridAPI.ContextMenu {
 				);
 			} else {
 				//the grid was not found
+				OSFramework.DataGrid.Logging.Log.error(
+					'GridAPI.ContextMenu',
+					gridID,
+					`Separator placed in a grid that does not exist (menuItemId: ${menuItemId})`
+				);
 				throw new Error("The context menu separator is being placed in a grid that doesn't exist");
 			}
 		} else {
+			OSFramework.DataGrid.Logging.Log.error(
+				'GridAPI.ContextMenu',
+				null,
+				`Separator placed outside a grid (menuItemId: ${menuItemId})`
+			);
 			throw new Error('The context menu separator is not placed correctly in the grid');
 		}
 	}
