@@ -34,6 +34,14 @@ namespace OSFramework.DataGrid.Event.Feature {
 		}
 
 		public trigger(event: ContextMenuEventType): void {
+			// Checked here too, so the function that builds the details is not even created while logging is off.
+			if (Logging.Log.isEnabled(Logging.LogLevel.Info)) {
+				this.logRaised('ContextMenuEvents', this._contextMenu.grid, event, () => ({
+					columnId: this._contextMenu.columnId,
+					gridId: this._contextMenu.grid.widgetId,
+					isOpening: this._contextMenu.isOpening,
+				}));
+			}
 			if (this.events.has(event)) {
 				this.events
 					.get(event)

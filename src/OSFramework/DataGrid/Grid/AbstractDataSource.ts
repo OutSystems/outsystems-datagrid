@@ -346,9 +346,30 @@ namespace OSFramework.DataGrid.Grid {
 			// guard against malformed backend payloads.
 			const clean = rows.filter((r: unknown) => r !== null && typeof r === 'object');
 			if (clean.length !== rows.length) {
-				console.warn(`[DataGrid] Dropped ${rows.length - clean.length} non-object row(s) from data source.`);
+				Logging.Log.warn(
+					'DataSource',
+					this.parentGrid,
+					`[DataGrid] Dropped ${rows.length - clean.length} non-object row(s) from data source.`
+				);
 			}
 			this._ds = clean;
+
+			Logging.Log.info('DataSource', this.parentGrid, 'Data set', () => {
+				if (Logging.Log.isEnabled(Logging.LogLevel.Debug)) {
+					return {
+						numRows: this._ds.length,
+						hasMetadata: this.hasMetadata,
+						isSingleEntity: this.isSingleEntity,
+						metadata: this._metadata,
+						// Only the first rows, to keep the log small and the application data out of it.
+						rows: this._ds.slice(0, Logging.LogConstants.MaxDataRows),
+					};
+				}
+				return {
+					numRows: this._ds.length,
+					hasMetadata: this.hasMetadata,
+				};
+			});
 		}
 
 		// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types, @typescript-eslint/no-explicit-any

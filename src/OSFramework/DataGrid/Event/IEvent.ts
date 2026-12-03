@@ -10,6 +10,8 @@ namespace OSFramework.DataGrid.Event {
 	export interface IEvent<D> {
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		addHandler(handler: OSFramework.DataGrid.Callbacks.Generic, ...args);
+		/** Gets the number of handlers listening to the event. */
+		getHandlersCount(): number;
 		hasHandlers(): boolean;
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		removeHandler(handler: OSFramework.DataGrid.Callbacks.Generic);

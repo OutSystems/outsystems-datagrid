@@ -38,8 +38,6 @@ namespace OSFramework.DataGrid.Grid {
 
 			//The purpose here is to set the datasource parent grid.
 			this._dataSource.parentGrid = this;
-
-			console.log(`Constructor grid '${this.uniqueId}'`);
 		}
 
 		public get validatingAction(): Event.Grid.ValidatingAction {
@@ -205,6 +203,7 @@ namespace OSFramework.DataGrid.Grid {
 
 		protected finishBuild(): void {
 			this._isReady = true;
+			Logging.Log.info('Grid', this, 'Created', () => this.getLogConfig());
 			if (this.hasColumnsDefined()) {
 				this.gridEvents.trigger(Event.Grid.GridEventType.Initialized, this);
 			}
@@ -220,6 +219,7 @@ namespace OSFramework.DataGrid.Grid {
 		public build(): void {
 			//RGRIDT-372 - let's get the ID of the parent element, which will be used by the developer
 			this._widgetId = Helper.GetElementByUniqueId(this.uniqueId).closest(Helper.Constants.gridTag).id;
+			Logging.Log.info('Grid', this, 'Building');
 
 			this.dataSource.build();
 		}
@@ -229,6 +229,7 @@ namespace OSFramework.DataGrid.Grid {
 			this._columns.forEach((col: Column.IColumn, columnID: string) => {
 				this.removeColumn(columnID);
 			});
+			Logging.Log.info('Grid', this, 'Disposed');
 		}
 
 		public equalsToID(gridID: string): boolean {
@@ -260,6 +261,29 @@ namespace OSFramework.DataGrid.Grid {
 
 		public getData(): JSON[] {
 			return this.dataSource.getData();
+		}
+
+		/**
+		 * Gets what the grid received (config) and what was applied to the provider (providerConfig).
+		 * It never includes the data shown by the grid.
+		 *
+		 * @returns {*}  {object}
+		 * @memberof AbstractGrid
+		 */
+		public getLogConfig(): object {
+			if (Logging.Log.isEnabled(Logging.LogLevel.Debug)) {
+				return {
+					autoGenerate: this.autoGenerate,
+					columnCount: this._columnsSet.size,
+					config: this._configs,
+					isReady: this._isReady,
+					// The data source does not exist yet while the grid is being created.
+					isSingleEntity: this.dataSource === undefined ? undefined : this.isSingleEntity,
+					providerConfig: this._configs.getProviderConfig(),
+				};
+			}
+			// Below Debug only what is not application configuration.
+			return { autoGenerate: this.autoGenerate, columnCount: this._columnsSet.size, isReady: this._isReady };
 		}
 
 		// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types, @typescript-eslint/no-explicit-any
@@ -297,20 +321,27 @@ namespace OSFramework.DataGrid.Grid {
 
 		public removeColumn(columnID: string): void {
 			if (this._columns.has(columnID)) {
-				const col = this._columns.get(columnID);
+				const col = this._columns.get(columnID)!;
+				const colWidgetId = col.widgetId;
+				const colHeader = col.config.header;
 
 				col.dispose();
 				this._columns.delete(columnID);
 				this._columns.delete(col.config.binding);
 				this._columnsSet.delete(col);
 
-				console.log(`Remove column '${columnID}': '${col.config.header}'`);
+				Logging.Log.info('Grid', this, 'Column removed', () => ({
+					columnId: colWidgetId,
+					header: colHeader,
+				}));
 			} else {
-				console.error(`removeColumn - Column id:${columnID} doesn't exist`);
+				Logging.Log.error('Grid', this, `removeColumn - Column id:${columnID} doesn't exist`);
 			}
 		}
 
 		public setData(data: string): boolean {
+			// Only the size is logged, never the data.
+			Logging.Log.info('Grid', this, 'Data set', () => ({ characters: data?.length }));
 			this.dataSource.setData(data);
 			this.features.undoStack.clear();
 
