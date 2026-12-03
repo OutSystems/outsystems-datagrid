@@ -56,6 +56,7 @@ namespace Providers.DataGrid.Wijmo.Feature {
 					}
 				}
 			} else {
+				OSFramework.DataGrid.Logging.Log.error('Styling', this._grid, `Invalid column (columnID: ${columnID})`);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.InvalidColumnIdentifier);
 			}
 		}
@@ -97,6 +98,7 @@ namespace Providers.DataGrid.Wijmo.Feature {
 
 				column.provider.cssClassAll = classList.join(' ');
 			} else {
+				OSFramework.DataGrid.Logging.Log.error('Styling', this._grid, `Invalid column (columnID: ${columnID})`);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.InvalidColumnIdentifier);
 			}
 		}
@@ -116,6 +118,7 @@ namespace Providers.DataGrid.Wijmo.Feature {
 					this._grid.provider.autoSizeRows(0, 0, true);
 				}
 			} else {
+				OSFramework.DataGrid.Logging.Log.error('Styling', this._grid, `Invalid column (columnID: ${columnID})`);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.InvalidColumnIdentifier);
 			}
 		}

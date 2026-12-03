@@ -79,6 +79,11 @@ namespace Providers.DataGrid.Wijmo.Helper.CellTemplateFactory {
 				break;
 			}
 			default:
+				OSFramework.DataGrid.Logging.Log.error(
+					'CellTemplateFactory',
+					null,
+					`No factory for action column type '${type}'`
+				);
 				throw new Error(`There is no factory for this type of action column (${type})`);
 		}
 

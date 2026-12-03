@@ -91,6 +91,11 @@ namespace Providers.DataGrid.Wijmo.Column {
 						extraConfigs as OSFramework.DataGrid.Types.ITextColumnExtraConfigs
 					);
 				default:
+					OSFramework.DataGrid.Logging.Log.error(
+						'ColumnFactory',
+						null,
+						`No factory for column type '${type}'`
+					);
 					throw new Error(`There is no factory for this type of column (${type})`);
 			}
 		}

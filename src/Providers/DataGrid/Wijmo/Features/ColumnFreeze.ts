@@ -41,6 +41,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 		public leftColumns(n?: number): void {
 			if (n !== undefined) {
 				if (n < 0) {
+					OSFramework.DataGrid.Logging.Log.error(
+						'ColumnFreeze',
+						this._grid,
+						`Invalid number of columns to freeze (n: ${n})`
+					);
 					throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.FreezeColumnPositiveNumberExpected);
 				}
 				this._grid.provider.frozenColumns = n;
