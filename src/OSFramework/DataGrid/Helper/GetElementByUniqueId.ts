@@ -12,6 +12,7 @@ namespace OSFramework.DataGrid.Helper {
 		if (obj.length) {
 			return obj[0];
 		} else if (raiseError) {
+			OSFramework.DataGrid.Logging.Log.error('Grid', null, `Object '${uniqueId}' not found`);
 			throw new Error(`Object with name '${uniqueId}' not found.`);
 		} else {
 			return undefined;

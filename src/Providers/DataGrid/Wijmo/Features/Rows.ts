@@ -216,10 +216,20 @@ namespace Providers.DataGrid.Wijmo.Feature {
 		 */
 		private _validateAddNewRow(rowsAmount: number, topRowIndex: number): void {
 			if (!this._canAddRows()) {
+				OSFramework.DataGrid.Logging.Log.error(
+					'Rows',
+					this._grid,
+					`Blocked by an active filter, group or sort (rowsAmount: ${rowsAmount}, topRowIndex: ${topRowIndex})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.AddRowWithActiveFilterOrSort);
 			}
 
 			if (rowsAmount < 1) {
+				OSFramework.DataGrid.Logging.Log.error(
+					'Rows',
+					this._grid,
+					`Add rows lower than 1 (rowsAmount: ${rowsAmount}, topRowIndex: ${topRowIndex})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.AddRowLowerThanOne);
 			}
 
@@ -228,12 +238,22 @@ namespace Providers.DataGrid.Wijmo.Feature {
 				this._grid.features.pagination.pageSize > 0 &&
 				rowsAmount + topRowIndex > this._grid.features.pagination.pageSize
 			) {
+				OSFramework.DataGrid.Logging.Log.error(
+					'Rows',
+					this._grid,
+					`Add rows exceeds the visible page (rowsAmount: ${rowsAmount}, topRowIndex: ${topRowIndex}, pageSize: ${this._grid.features.pagination.pageSize})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.AddRowExceedingPageSize);
 			}
 
 			// on serverSideGrids we don't have control of pageSize,
 			// therefore we only want this validation on client side grids.
 			if (this._grid.features.pagination.pageSize > 0 && rowsAmount > this._grid.features.pagination.pageSize) {
+				OSFramework.DataGrid.Logging.Log.error(
+					'Rows',
+					this._grid,
+					`Add rows greater than the page size (rowsAmount: ${rowsAmount}, topRowIndex: ${topRowIndex}, pageSize: ${this._grid.features.pagination.pageSize})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.AddRowGreaterThanPageSize);
 			}
 		}
@@ -310,6 +330,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 					);
 				}
 			} else {
+				OSFramework.DataGrid.Logging.Log.error(
+					'Rows',
+					this._grid,
+					`Add rows failed (rowsAmount: ${rowsAmount})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.AddRowErrorMessage);
 			}
 			return addedRowsNumber;
@@ -364,6 +389,7 @@ namespace Providers.DataGrid.Wijmo.Feature {
 			const row = this._getDataItemFromRow(rowNumber);
 
 			if (!row) {
+				OSFramework.DataGrid.Logging.Log.error('Rows', this._grid, `Row not found (rowNumber: ${rowNumber})`);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Row_NotFound);
 			}
 
@@ -387,6 +413,7 @@ namespace Providers.DataGrid.Wijmo.Feature {
 			const row = this.getMetadata(rowNumber);
 
 			if (!row) {
+				OSFramework.DataGrid.Logging.Log.error('Rows', this._grid, `Row not found (rowNumber: ${rowNumber})`);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Row_NotFound);
 			}
 
@@ -402,6 +429,7 @@ namespace Providers.DataGrid.Wijmo.Feature {
 		public removeClass(rowNumber: number, className: string, refresh = false, binding = ''): void {
 			const row = this.getMetadata(rowNumber);
 			if (!row) {
+				OSFramework.DataGrid.Logging.Log.error('Rows', this._grid, `Row not found (rowNumber: ${rowNumber})`);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Row_NotFound);
 			}
 			row.removeClass(className, binding);
@@ -419,6 +447,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 			// This is necessary because we are using the sourceCollection to delete the rows
 			// The sourceCollection has the list of all rows unsorted and unfiltered
 			if (!this._canRemoveRows()) {
+				OSFramework.DataGrid.Logging.Log.error(
+					'Rows',
+					this._grid,
+					`Blocked by an active filter, group or sort (rowNumbers: ${rowNumbersList.length}, rowKeys: ${rowKeysList.length})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.AddRowWithActiveFilterOrSort);
 			}
 
@@ -427,6 +460,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 			const rowsList = rowNumbersList.length > 0 ? rowNumbersList : rowKeysList;
 
 			if (rowsList.length <= 0) {
+				OSFramework.DataGrid.Logging.Log.error(
+					'Rows',
+					this._grid,
+					`Empty rows list (rowNumbers: ${rowNumbersList.length}, rowKeys: ${rowKeysList.length})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Row_EmptyList);
 			}
 
@@ -442,6 +480,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 					const rowIndex = typeof row === 'number' ? row : this._grid.rowMetadata.getRowIndexByKey(row);
 
 					if (rowIndex < 0 || !dataSource.sourceCollection[rowIndex]) {
+						OSFramework.DataGrid.Logging.Log.error('Rows', this._grid, 'Row not found', () =>
+							OSFramework.DataGrid.Logging.Log.isEnabled(OSFramework.DataGrid.Logging.LogLevel.Debug)
+								? { row }
+								: undefined
+						);
 						throw new Error(`Row '${row}' not found.`);
 					}
 
@@ -478,6 +521,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 					);
 				}
 			} else {
+				OSFramework.DataGrid.Logging.Log.error(
+					'Rows',
+					this._grid,
+					`Remove rows failed (rowNumbers: ${rowNumbersList.length}, rowKeys: ${rowKeysList.length})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.RemoveRowErrorMessage);
 			}
 		}
@@ -489,6 +537,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 		public removeSelectedRows(): void {
 			// This is necessary due to wijmo limitations
 			if (!this._canRemoveRows()) {
+				OSFramework.DataGrid.Logging.Log.error(
+					'Rows',
+					this._grid,
+					'Blocked by an active filter, group or sort'
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.AddRowWithActiveFilterOrSort);
 			}
 			//This will avoid the same row being selected multiple times

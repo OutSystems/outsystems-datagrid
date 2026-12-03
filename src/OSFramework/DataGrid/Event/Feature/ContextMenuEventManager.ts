@@ -27,7 +27,8 @@ namespace OSFramework.DataGrid.Event.Feature {
 					event = new ToggleContextMenu();
 					break;
 				default:
-					throw `The event '${eventType}' is not supported in a context menu`;
+					Logging.Log.error('ContextMenuEvents', this._contextMenu.grid, `Unsupported event: ${eventType}`);
+					throw new Error(`The event '${eventType}' is not supported in a context menu`);
 					break;
 			}
 			return event;

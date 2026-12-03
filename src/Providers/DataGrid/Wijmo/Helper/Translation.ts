@@ -25,7 +25,8 @@ namespace Providers.DataGrid.Wijmo.Helper.Translation {
 				wijmo.Control.invalidateAll();
 			});
 		} else {
-			throw `The language "${language}" is not supported. Falling back to the language in use.`;
+			OSFramework.DataGrid.Logging.Log.error('Translation', null, `Language '${language}' is not supported`);
+			throw new Error(`The language "${language}" is not supported. Falling back to the language in use.`);
 		}
 	}
 }

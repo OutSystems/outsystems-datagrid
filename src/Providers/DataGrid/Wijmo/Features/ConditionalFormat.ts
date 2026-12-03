@@ -278,6 +278,7 @@ namespace Providers.DataGrid.Wijmo.Feature {
 				);
 
 				if (!providerColumn || providerColumn.aggregate === wijmo.Aggregate.None) {
+					OSFramework.DataGrid.Logging.Log.error('ConditionalFormat', this._grid, 'Aggregate not found');
 					throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Aggregate_NotFound);
 				}
 

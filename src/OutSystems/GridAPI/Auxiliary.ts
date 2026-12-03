@@ -49,6 +49,7 @@ namespace OutSystems.GridAPI.Auxiliary {
 				callback();
 			}
 		} catch (error) {
+			OSFramework.DataGrid.Logging.Log.error('GridAPI', gridID, `${errorCode}: ${error.message}`);
 			responseObj.isSuccess = false;
 			responseObj.message = error.message;
 			responseObj.code = errorCode;

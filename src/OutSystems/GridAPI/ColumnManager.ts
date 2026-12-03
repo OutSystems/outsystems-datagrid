@@ -165,6 +165,11 @@ namespace OutSystems.GridAPI.ColumnManager {
 
 		const column = GetColumnById(columnID);
 		if (column === undefined) {
+			OSFramework.DataGrid.Logging.Log.error(
+				'GridAPI.ColumnManager',
+				null,
+				`Column not found (columnID: ${columnID})`
+			);
 			throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Column_NotFound);
 		}
 

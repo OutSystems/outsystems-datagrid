@@ -105,6 +105,11 @@ namespace Providers.DataGrid.Wijmo.Column {
 		 */
 		protected _setFormat(decimalPlaces: number): void {
 			if (decimalPlaces > 11 || decimalPlaces < 0) {
+				OSFramework.DataGrid.Logging.Log.error(
+					'Column',
+					this,
+					`Decimal places out of range 0-11 (decimalPlaces: ${decimalPlaces})`
+				);
 				throw new Error(
 					`Invalid parameter decimal places configuration for column "${this.provider.header}".\nAvailable range for decimal places 0 to 11.`
 				);

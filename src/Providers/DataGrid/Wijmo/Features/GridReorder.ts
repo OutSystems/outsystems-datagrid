@@ -62,6 +62,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 
 		private _draggingRowHandler(s: wijmo.grid.FlexGrid, e: wijmo.grid.CellRangeEventArgs): void {
 			if (this._grid.features.sort.isGridSorted) {
+				OSFramework.DataGrid.Logging.Log.error(
+					'GridReorder',
+					this._grid,
+					'Row reorder not allowed with an active sort'
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.ReorderRowWithActiveSort);
 			}
 			this._dragIndex = e.row;
@@ -100,6 +105,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 			if (allowRowDragging) {
 				this._addRowDragEvents();
 				if (this._grid.features.rowHeader.hasCheckbox) {
+					OSFramework.DataGrid.Logging.Log.error(
+						'GridReorder',
+						this._grid,
+						'Row reorder not allowed with checkboxes'
+					);
 					throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.ReorderRowOnGridWithCheckbox);
 				}
 			} else {

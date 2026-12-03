@@ -231,6 +231,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 					new wijmo.collections.SortDescription(column.config.binding, ascending)
 				);
 			} else {
+				OSFramework.DataGrid.Logging.Log.error(
+					'ColumnSort',
+					this._grid,
+					`Invalid column (columnID: ${columnID})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.InvalidColumnIdentifier);
 			}
 		}
