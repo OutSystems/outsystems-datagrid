@@ -19,7 +19,7 @@ namespace OSFramework.DataGrid.Logging {
 	 * @class Logger
 	 */
 	export class Logger {
-		private _buffer: LogBuffer;
+		private readonly _buffer: LogBuffer;
 		private _header: ILogHeader;
 		private _level: LogLevel;
 
@@ -52,7 +52,8 @@ namespace OSFramework.DataGrid.Logging {
 		private _toConsole(level: LogLevel, name: string, source: LogSource, message: string): void {
 			try {
 				const id = typeof source === 'string' ? source : source?.widgetId;
-				const text = `[DataGrid][${name}${id ? ` ${id}` : ''}] ${message}`;
+				const where = id ? ` ${id}` : '';
+				const text = `[DataGrid][${name}${where}] ${message}`;
 				if (level === LogLevel.Error) {
 					console.error(text);
 				} else {
@@ -74,9 +75,7 @@ namespace OSFramework.DataGrid.Logging {
 		private _write(level: LogLevel, name: string, source: LogSource, message: string, data?: LogPayload): void {
 			// Logging must never break the component.
 			try {
-				if (this._header === undefined) {
-					this._header = this._createHeader();
-				}
+				this._header ??= this._createHeader();
 				const value = data === undefined ? undefined : data();
 				this._buffer.add({
 					data: value === undefined ? undefined : LogSerializer.safeStringify(value),
@@ -212,9 +211,7 @@ namespace OSFramework.DataGrid.Logging {
 		 * @memberof Logger
 		 */
 		public getLogs(): string {
-			if (this._header === undefined) {
-				this._header = this._createHeader();
-			}
+			this._header ??= this._createHeader();
 			return LogSerializer.toJsonLines(this._header, this._buffer.getAll());
 		}
 

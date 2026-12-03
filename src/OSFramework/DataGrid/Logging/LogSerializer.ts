@@ -49,7 +49,7 @@ namespace OSFramework.DataGrid.Logging {
 					if (typeof current !== 'object' || current === null) {
 						return current;
 					}
-					while (ancestors.length > 0 && ancestors[ancestors.length - 1] !== this) {
+					while (ancestors.length > 0 && ancestors.at(-1) !== this) {
 						ancestors.pop();
 					}
 					if (ancestors.includes(current)) {
@@ -63,9 +63,7 @@ namespace OSFramework.DataGrid.Logging {
 			}
 
 			// JSON.stringify gives undefined for values that have no JSON form (undefined, functions, symbols).
-			if (text === undefined) {
-				text = JSON.stringify(String(value));
-			}
+			text ??= JSON.stringify(String(value));
 
 			if (text.length > LogConstants.MaxDataLength) {
 				return JSON.stringify({

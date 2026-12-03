@@ -131,7 +131,7 @@ namespace OutSystems.GridAPI.ColumnManager {
 		return columnArr
 			.slice()
 			.reverse()
-			.find((p) => p && p.equalsToID(columnID));
+			.find((p) => p?.equalsToID(columnID));
 	}
 
 	/**

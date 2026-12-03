@@ -238,9 +238,9 @@ namespace OSFramework.DataGrid.Grid {
 
 		public getColumn(key: string): Column.IColumn {
 			if (this._columns.has(key)) {
-				return this._columns.get(key);
+				return this._columns.get(key)!;
 			} else {
-				return this.getColumns().find((p) => p && p.equalsToID(key));
+				return this.getColumns().find((p) => p?.equalsToID(key));
 			}
 		}
 

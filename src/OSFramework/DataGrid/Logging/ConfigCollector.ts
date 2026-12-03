@@ -13,7 +13,7 @@ namespace OSFramework.DataGrid.Logging {
 	 * @class ConfigCollector
 	 */
 	export class ConfigCollector {
-		private _logger: Logger;
+		private readonly _logger: Logger;
 
 		constructor(logger: Logger) {
 			this._logger = logger;

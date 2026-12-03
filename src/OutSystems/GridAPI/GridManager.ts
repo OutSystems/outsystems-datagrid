@@ -78,7 +78,7 @@ namespace OutSystems.GridAPI.GridManager {
 				//Search for last inserted grid containing widgetId
 				grid = Array.from(gridMap.values())
 					.reverse()
-					.find((p) => p && p.equalsToID(gridID));
+					.find((p) => p?.equalsToID(gridID));
 			}
 
 			if (grid === undefined && raiseError) {
