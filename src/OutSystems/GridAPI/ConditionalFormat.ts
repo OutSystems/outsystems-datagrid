@@ -12,6 +12,14 @@ namespace OutSystems.GridAPI.ConditionalFormat {
 		binding: string,
 		rules: Array<OSFramework.DataGrid.OSStructure.ConditionalFormat>
 	): void {
+		OSFramework.DataGrid.Logging.Log.apiCall(
+			'GridAPI.ConditionalFormat',
+			gridID,
+			`AddConditionalFormat(${binding})`,
+			() => ({
+				rules,
+			})
+		);
 		GridManager.Events.Subscribe(
 			gridID,
 			OSFramework.DataGrid.Event.Grid.GridEventType.Initialized,
@@ -43,6 +51,12 @@ namespace OutSystems.GridAPI.ConditionalFormat {
 		conditionalFormat: string
 	): string {
 		Performance.SetMark('ColumnManager.SetNumberAggregateConditionalFormatting');
+		OSFramework.DataGrid.Logging.Log.apiCall(
+			'GridAPI.ConditionalFormat',
+			gridID,
+			'SetNumberAggregateConditionalFormatting',
+			() => ({ columnID, conditionalFormat })
+		);
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedSetNumberAggregateConditionalFormatting,
@@ -71,6 +85,11 @@ namespace OutSystems.GridAPI.ConditionalFormat {
 	 * @param {string} binding Column binding
 	 */
 	export function RemoveConditionalFormat(gridID: string, binding: string): void {
+		OSFramework.DataGrid.Logging.Log.apiCall(
+			'GridAPI.ConditionalFormat',
+			gridID,
+			`RemoveConditionalFormat(${binding})`
+		);
 		GridManager.Events.Subscribe(
 			gridID,
 			OSFramework.DataGrid.Event.Grid.GridEventType.Initialized,

@@ -15,6 +15,11 @@ namespace OutSystems.GridAPI.Search {
 		highlightResults: boolean
 	): void {
 		Performance.SetMark('Search.search-data');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Search', gridID, 'SearchData', () => ({
+			highlightResults,
+			promptMessage,
+			searchID,
+		}));
 
 		GridManager.Events.Subscribe(
 			gridID,

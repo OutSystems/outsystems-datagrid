@@ -12,6 +12,10 @@ namespace OutSystems.GridAPI.ColumnManager {
 	 */
 	export function AddColumnsToGroupPanel(gridID: string, ListOfColumnIDs: string, focusOnGrid = true): string {
 		Performance.SetMark('ColumnManager.AddColumnToGroupPanel');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.ColumnManager', gridID, 'AddColumnsToGroupPanel', () => ({
+			ListOfColumnIDs,
+			focusOnGrid,
+		}));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedAddColumnToGroupPanel,
@@ -49,6 +53,7 @@ namespace OutSystems.GridAPI.ColumnManager {
 		editorConfig = '{}'
 	): boolean {
 		Performance.SetMark('ColumnManager.createColumn');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.ColumnManager', columnID, 'CreateColumn', () => ({ type }));
 
 		editorConfig = editorConfig === '' ? '{}' : editorConfig;
 		let output = false;
@@ -149,6 +154,10 @@ namespace OutSystems.GridAPI.ColumnManager {
 		propertyValue: any
 	): void {
 		Performance.SetMark('ColumnManager.changeProperty');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.ColumnManager', columnID, 'ChangeProperty', () => ({
+			propertyName,
+			propertyValue,
+		}));
 
 		const column = GetColumnById(columnID);
 		if (column === undefined) {
@@ -176,6 +185,7 @@ namespace OutSystems.GridAPI.ColumnManager {
 	 */
 	export function DestroyColumn(columnID: string): void {
 		Performance.SetMark('ColumnManager.destroyColumn');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.ColumnManager', columnID, 'DestroyColumn');
 
 		const grid = GetGridByColumnId(columnID);
 
@@ -205,6 +215,12 @@ namespace OutSystems.GridAPI.ColumnManager {
 	 */
 	export function RemoveColumnsFromGroupPanel(gridID: string, ListOfColumnIDs: string, focusOnGrid = true): string {
 		Performance.SetMark('ColumnManager.RemoveColumnsFromGroupPanel');
+		OSFramework.DataGrid.Logging.Log.apiCall(
+			'GridAPI.ColumnManager',
+			gridID,
+			'RemoveColumnsFromGroupPanel',
+			() => ({ ListOfColumnIDs, focusOnGrid })
+		);
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedRemoveColumnsFromGroupPanel,
@@ -236,6 +252,10 @@ namespace OutSystems.GridAPI.ColumnManager {
 	 */
 	export function SetColumnAggregate(gridID: string, columnID: string, aggregate: number): string {
 		Performance.SetMark('ColumnManager.SetColumnAggregate');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.ColumnManager', gridID, 'SetColumnAggregate', () => ({
+			columnID,
+			aggregate,
+		}));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedSetColumnAggregate,
@@ -265,6 +285,10 @@ namespace OutSystems.GridAPI.ColumnManager {
 	 */
 	export function MergeColumnCells(gridID: string, columnID: string, allowMerge: boolean): string {
 		Performance.SetMark('ColumnManager.AllowCellMerging');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.ColumnManager', gridID, 'MergeColumnCells', () => ({
+			columnID,
+			allowMerge,
+		}));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedAllowCellMerging,
@@ -294,6 +318,10 @@ namespace OutSystems.GridAPI.ColumnManager {
 	 */
 	export function SetColumnHeader(gridID: string, columnID: string, header: string): string {
 		Performance.SetMark('ColumnManager.SetColumnHeader');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.ColumnManager', gridID, 'SetColumnHeader', () => ({
+			columnID,
+			header,
+		}));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedSetColumnHeader,

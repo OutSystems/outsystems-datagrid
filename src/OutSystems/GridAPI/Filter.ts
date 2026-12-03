@@ -7,6 +7,7 @@ namespace OutSystems.GridAPI.Filter {
 	 * @returns {*}  {boolean} true if there are visible results.
 	 */
 	export function HasResults(gridID: string): boolean {
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Filter', gridID, 'HasResults');
 		if (!OSFramework.DataGrid.Helper.IsGridReady(gridID)) return false;
 		const grid = GridManager.GetGridById(gridID);
 		return grid.hasResults();
@@ -22,6 +23,7 @@ namespace OutSystems.GridAPI.Filter {
 	 */
 	export function Search(gridID: string, searchedValue: string): string {
 		Performance.SetMark('Filter.search');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Filter', gridID, 'Search', () => ({ searchedValue }));
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -58,6 +60,7 @@ namespace OutSystems.GridAPI.Filter {
 	 */
 	export function Activate(gridID: string, columnID: string): string {
 		Performance.SetMark('Filter.activate');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Filter', gridID, 'Activate', () => ({ columnID }));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedFilterActivate,
@@ -84,6 +87,11 @@ namespace OutSystems.GridAPI.Filter {
 	 */
 	export function Clear(gridID: string, columnID: string, triggerOnFiltersChange = true, focusOnGrid = true): string {
 		Performance.SetMark('Filter.clear');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Filter', gridID, 'Clear', () => ({
+			columnID,
+			triggerOnFiltersChange,
+			focusOnGrid,
+		}));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedFilterClear,
@@ -107,6 +115,7 @@ namespace OutSystems.GridAPI.Filter {
 	 */
 	export function Deactivate(gridID: string, columnID: string): string {
 		Performance.SetMark('Filter.deactivate');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Filter', gridID, 'Deactivate', () => ({ columnID }));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedFilterDeactivate,
@@ -133,6 +142,11 @@ namespace OutSystems.GridAPI.Filter {
 	 */
 	export function ByCondition(gridID: string, columnID: string, values: string, focusOnGrid = true): string {
 		Performance.SetMark('Filter.ByCondition');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Filter', gridID, 'ByCondition', () => ({
+			columnID,
+			values,
+			focusOnGrid,
+		}));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedFilterByCondition,
@@ -159,6 +173,11 @@ namespace OutSystems.GridAPI.Filter {
 	 */
 	export function ByValue(gridID: string, columnID: string, values: string, focusOnGrid = true): string {
 		Performance.SetMark('Filter.ByValue');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Filter', gridID, 'ByValue', () => ({
+			columnID,
+			values,
+			focusOnGrid,
+		}));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedFilterByValue,
@@ -190,6 +209,11 @@ namespace OutSystems.GridAPI.Filter {
 		maxVisibleOptions?: number
 	): string {
 		Performance.SetMark('Filter.SetColumnFilterOptions');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Filter', gridID, 'SetColumnFilterOptions', () => ({
+			columnID,
+			options,
+			maxVisibleOptions,
+		}));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedFilterSetColumnFilterOptions,

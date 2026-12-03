@@ -9,6 +9,7 @@ namespace OutSystems.GridAPI.Pagination {
 	 */
 	export function ChangePageSize(gridID: string, n: number): void {
 		Performance.SetMark('Pagination.ChangePageSize');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Pagination', gridID, 'ChangePageSize', () => ({ n }));
 
 		if (!OSFramework.DataGrid.Helper.IsGridReady(gridID)) return;
 		const grid = GridManager.GetGridById(gridID);
@@ -32,6 +33,10 @@ namespace OutSystems.GridAPI.Pagination {
 	 * @param {number} buttonQuantity
 	 */
 	export function CreatePageButtons(gridID: string, phID: string, buttonQuantity: number): void {
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Pagination', gridID, 'CreatePageButtons', () => ({
+			buttonQuantity,
+			phID,
+		}));
 		GridManager.Events.Subscribe(
 			gridID,
 			OSFramework.DataGrid.Event.Grid.GridEventType.Initialized,
@@ -58,6 +63,7 @@ namespace OutSystems.GridAPI.Pagination {
 	 */
 	export function GetCurrentPage(gridID: string): string {
 		Performance.SetMark('Pagination.GetCurrentPage');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Pagination', gridID, 'GetCurrentPage');
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -96,6 +102,7 @@ namespace OutSystems.GridAPI.Pagination {
 	 */
 	export function MoveToFirstPage(gridID: string): void {
 		Performance.SetMark('Pagination.MoveToFirstPage');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Pagination', gridID, 'MoveToFirstPage');
 
 		if (!OSFramework.DataGrid.Helper.IsGridReady(gridID)) return;
 		const grid = GridManager.GetGridById(gridID);
@@ -119,6 +126,7 @@ namespace OutSystems.GridAPI.Pagination {
 	 */
 	export function MoveToLastPage(gridID: string): void {
 		Performance.SetMark('Pagination.MoveToLastPage');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Pagination', gridID, 'MoveToLastPage');
 
 		if (!OSFramework.DataGrid.Helper.IsGridReady(gridID)) return;
 		const grid = GridManager.GetGridById(gridID);
@@ -142,6 +150,7 @@ namespace OutSystems.GridAPI.Pagination {
 	 */
 	export function MoveToNextPage(gridID: string): void {
 		Performance.SetMark('Pagination.MoveToNextPage');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Pagination', gridID, 'MoveToNextPage');
 
 		if (!OSFramework.DataGrid.Helper.IsGridReady(gridID)) return;
 		const grid = GridManager.GetGridById(gridID);
@@ -166,6 +175,7 @@ namespace OutSystems.GridAPI.Pagination {
 	 */
 	export function MoveToPage(gridID: string, n: number): string {
 		Performance.SetMark('Pagination.MoveToPage');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Pagination', gridID, 'MoveToPage', () => ({ n }));
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -199,6 +209,7 @@ namespace OutSystems.GridAPI.Pagination {
 	 */
 	export function MoveToPreviousPage(gridID: string): void {
 		Performance.SetMark('Pagination.MoveToPreviousPage');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Pagination', gridID, 'MoveToPreviousPage');
 
 		if (!OSFramework.DataGrid.Helper.IsGridReady(gridID)) return;
 		const grid = GridManager.GetGridById(gridID);
@@ -221,6 +232,9 @@ namespace OutSystems.GridAPI.Pagination {
 	 * @param {string} phID
 	 */
 	export function RegisterCurrentPageLabel(gridID: string, phID: string): void {
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Pagination', gridID, 'RegisterCurrentPageLabel', () => ({
+			phID,
+		}));
 		GridManager.Events.Subscribe(
 			gridID,
 			OSFramework.DataGrid.Event.Grid.GridEventType.Initialized,
@@ -246,6 +260,9 @@ namespace OutSystems.GridAPI.Pagination {
 	 * @param {string} phID
 	 */
 	export function RegisterPageCountLabel(gridID: string, phID: string): void {
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Pagination', gridID, 'RegisterPageCountLabel', () => ({
+			phID,
+		}));
 		GridManager.Events.Subscribe(
 			gridID,
 			OSFramework.DataGrid.Event.Grid.GridEventType.Initialized,
@@ -271,6 +288,9 @@ namespace OutSystems.GridAPI.Pagination {
 	 * @param {string} phID
 	 */
 	export function RegisterPageSizeLabel(gridID: string, phID: string): void {
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Pagination', gridID, 'RegisterPageSizeLabel', () => ({
+			phID,
+		}));
 		GridManager.Events.Subscribe(
 			gridID,
 			OSFramework.DataGrid.Event.Grid.GridEventType.Initialized,
@@ -296,6 +316,7 @@ namespace OutSystems.GridAPI.Pagination {
 	 * @param {string} phID
 	 */
 	export function RegisterRowEndLabel(gridID: string, phID: string): void {
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Pagination', gridID, 'RegisterRowEndLabel', () => ({ phID }));
 		GridManager.Events.Subscribe(
 			gridID,
 			OSFramework.DataGrid.Event.Grid.GridEventType.Initialized,
@@ -321,6 +342,9 @@ namespace OutSystems.GridAPI.Pagination {
 	 * @param {string} phID
 	 */
 	export function RegisterRowStartLabel(gridID: string, phID: string): void {
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Pagination', gridID, 'RegisterRowStartLabel', () => ({
+			phID,
+		}));
 		GridManager.Events.Subscribe(
 			gridID,
 			OSFramework.DataGrid.Event.Grid.GridEventType.Initialized,
@@ -346,6 +370,9 @@ namespace OutSystems.GridAPI.Pagination {
 	 * @param {string} phID
 	 */
 	export function RegisterRowTotalLabel(gridID: string, phID: string): void {
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Pagination', gridID, 'RegisterRowTotalLabel', () => ({
+			phID,
+		}));
 		GridManager.Events.Subscribe(
 			gridID,
 			OSFramework.DataGrid.Event.Grid.GridEventType.Initialized,
@@ -374,6 +401,10 @@ namespace OutSystems.GridAPI.Pagination {
 	 * @param {string} goToPageLabel Label of the other page buttons (default: "go to page {0}")
 	 */
 	export function SetPageButtonLabels(gridID: string, currentPageLabel: string, goToPageLabel: string): void {
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Pagination', gridID, 'SetPageButtonLabels', () => ({
+			currentPageLabel,
+			goToPageLabel,
+		}));
 		const labels: OSFramework.DataGrid.Feature.PageButtonLabels = {
 			currentPage: currentPageLabel,
 			goToPage: goToPageLabel,
