@@ -8,6 +8,7 @@ namespace OutSystems.GridAPI.Sort {
 	 */
 	export function Clear(gridID: string): string {
 		Performance.SetMark('Sort.Clear');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Sort', gridID, 'Clear');
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedClearSort,
@@ -37,6 +38,7 @@ namespace OutSystems.GridAPI.Sort {
 		sorting: OSFramework.DataGrid.OSStructure.Sorting
 	): string {
 		Performance.SetMark('Sort.ColumnSort');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Sort', gridID, 'ColumnSort', () => ({ columnID, sorting }));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedColumnSort,
@@ -60,6 +62,7 @@ namespace OutSystems.GridAPI.Sort {
 	 */
 	export function SetUnsortState(gridID: string, hasUnsortState: boolean): string {
 		Performance.SetMark('Sort.SetUnsortState');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Sort', gridID, 'SetUnsortState', () => ({ hasUnsortState }));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedSetUnsortState,

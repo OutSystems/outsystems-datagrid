@@ -8,6 +8,14 @@ namespace OutSystems.GridAPI.Language {
 	 */
 	export function AddSupportedLanguage(language: string, filePath: string): void {
 		Performance.SetMark('Language.AddSupportedLanguage');
+		OSFramework.DataGrid.Logging.Log.apiCall(
+			'GridAPI.Language',
+			'#ALL-GRIDS#',
+			`AddSupportedLanguage(${language})`,
+			() => ({
+				filePath,
+			})
+		);
 
 		if (language !== '') {
 			Providers.DataGrid.Wijmo.Language.AddLanguage(language, filePath);
@@ -23,6 +31,7 @@ namespace OutSystems.GridAPI.Language {
 
 	export function HaveLanguagesBeenSet(): boolean {
 		Performance.SetMark('Language.HaveLanguagesBeenSet');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Language', '#ALL-GRIDS#', 'HaveLanguagesBeenSet');
 
 		const result = Providers.DataGrid.Wijmo.Language.HaveLanguagesBeenSet();
 
@@ -44,6 +53,9 @@ namespace OutSystems.GridAPI.Language {
 	 */
 	export function SetLanguage(language: string): void {
 		Performance.SetMark('Language.SetLanguage');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Language', '#ALL-GRIDS#', 'SetLanguage', () => ({
+			language,
+		}));
 
 		if (language !== '') {
 			Providers.DataGrid.Wijmo.Helper.Translation.SetLanguage(language);

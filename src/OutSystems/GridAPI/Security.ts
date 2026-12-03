@@ -2,6 +2,7 @@
 namespace OutSystems.GridAPI.Security {
 	export function DisableCellDataSanitizer(gridID: string): void {
 		Performance.SetMark('Security.DisableCellDataSanitizer');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Security', gridID, 'DisableCellDataSanitizer');
 		try {
 			GridManager.GetGridById(gridID).features.cellDataSanitizer.disableCellDataSanitizer();
 		} finally {
@@ -23,6 +24,7 @@ namespace OutSystems.GridAPI.Security {
 	 */
 	export function EnableCellDataSanitizer(gridID: string): void {
 		Performance.SetMark('Security.EnableCellDataSanitizer');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Security', gridID, 'EnableCellDataSanitizer');
 		try {
 			GridManager.GetGridById(gridID).features.cellDataSanitizer.enableCellDataSanitizer();
 		} finally {

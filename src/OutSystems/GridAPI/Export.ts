@@ -9,6 +9,10 @@ namespace OutSystems.GridAPI.Export {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	export function CustomizeExportingMessage(gridID: string, exportingMessage: string, showMessage: boolean): string {
 		Performance.SetMark('Export.CustomizeExportingMessage');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Export', gridID, 'CustomizeExportingMessage', () => ({
+			exportingMessage,
+			showMessage,
+		}));
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,

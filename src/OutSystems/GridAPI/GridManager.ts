@@ -39,6 +39,7 @@ namespace OutSystems.GridAPI.GridManager {
 	export const CreateGrid = OutSystems.GridAPI.Auxiliary.MeasurePerformance(
 		'GridManager.CreateGrid',
 		(gridID: string, configs: string): OSFramework.DataGrid.Grid.IGrid => {
+			OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.GridManager', gridID, 'CreateGrid');
 			const _grid = Providers.DataGrid.Wijmo.Grid.GridFactory.MakeGrid(
 				OSFramework.DataGrid.Enum.GridType.FlexGrid,
 				gridID,
@@ -118,6 +119,7 @@ namespace OutSystems.GridAPI.GridManager {
 	 */
 	export function GetChangesInGrid(gridID: string): string {
 		Performance.SetMark('GridManager.GetChangesInGrid');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.GridManager', gridID, 'GetChangesInGrid');
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedGetChangedLines,
@@ -147,6 +149,7 @@ namespace OutSystems.GridAPI.GridManager {
 	export const InitializeGrid = OutSystems.GridAPI.Auxiliary.MeasurePerformance(
 		'GridManager.InitializeGrid',
 		(gridID: string, data = '{}'): boolean => {
+			OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.GridManager', gridID, 'InitializeGrid');
 			let output = false;
 			const grid = GetGridById(gridID);
 			grid.build();
@@ -166,6 +169,9 @@ namespace OutSystems.GridAPI.GridManager {
 	export const MarkChangesAsSaved = OutSystems.GridAPI.Auxiliary.MeasurePerformance(
 		'GridManager.MarkChangesAsSaved',
 		(gridID: string, forceCleanInvalids = false): string => {
+			OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.GridManager', gridID, 'MarkChangesAsSaved', () => ({
+				forceCleanInvalids,
+			}));
 			const result = Auxiliary.CreateApiResponse({
 				gridID,
 				errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedMarkChangesAsSaved,
@@ -189,6 +195,9 @@ namespace OutSystems.GridAPI.GridManager {
 	export const MarkChangesAsSavedByKey = OutSystems.GridAPI.Auxiliary.MeasurePerformance(
 		'GridManager.MarkChangesAsSavedByKey',
 		(gridID: string, rowKeys: string, forceCleanInvalids = false): string => {
+			OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.GridManager', gridID, 'MarkChangesAsSavedByKey', () => ({
+				forceCleanInvalids,
+			}));
 			const result = Auxiliary.CreateApiResponse({
 				gridID,
 				errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedMarkChangesAsSavedByKey,
@@ -212,6 +221,7 @@ namespace OutSystems.GridAPI.GridManager {
 	export const SetGridData = OutSystems.GridAPI.Auxiliary.MeasurePerformance(
 		'GridManager.SetGridData',
 		(gridID: string, data: string): boolean => {
+			OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.GridManager', gridID, 'SetGridData');
 			const grid = GetGridById(gridID);
 			const output = setDataInGrid(grid, data);
 
@@ -228,6 +238,7 @@ namespace OutSystems.GridAPI.GridManager {
 	export const RemoveGrid = OutSystems.GridAPI.Auxiliary.MeasurePerformance(
 		'GridManager.RemoveGrid',
 		(gridID: string): void => {
+			OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.GridManager', gridID, 'RemoveGrid');
 			const grid = GetGridById(gridID);
 
 			gridMap.delete(grid.uniqueId);
@@ -257,6 +268,10 @@ namespace OutSystems.GridAPI.GridManager {
 			// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types, @typescript-eslint/no-explicit-any
 			propertyValue: any
 		): void => {
+			OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.GridManager', gridID, 'ChangeProperty', () => ({
+				propertyName,
+				propertyValue,
+			}));
 			const grid = GetGridById(gridID);
 			grid.changeProperty(propertyName, propertyValue);
 		}
@@ -271,6 +286,7 @@ namespace OutSystems.GridAPI.GridManager {
 	export const ClearChanges = OutSystems.GridAPI.Auxiliary.MeasurePerformance(
 		'GridManager.ClearChanges',
 		(gridID: string): string => {
+			OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.GridManager', gridID, 'ClearChanges');
 			const result = Auxiliary.CreateApiResponse({
 				gridID,
 				errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedClearChanges,
@@ -292,6 +308,7 @@ namespace OutSystems.GridAPI.GridManager {
 	export const DestroyGrid = OutSystems.GridAPI.Auxiliary.MeasurePerformance(
 		'GridManager.DestroyGrid',
 		(gridID: string): void => {
+			OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.GridManager', gridID, 'DestroyGrid');
 			const grid = GetGridById(gridID);
 
 			gridMap.delete(grid.uniqueId);
@@ -313,6 +330,10 @@ namespace OutSystems.GridAPI.GridManager {
 	 */
 	export function SetDateSample(date: string): void {
 		const dateFormat = date.replace('13', 'dd').replace('10', 'MM').replace('1900', 'yyyy');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.GridManager', '#ALL-GRIDS#', 'SetDateSample', () => ({
+			inDate: date,
+			format: dateFormat,
+		}));
 		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		OutSystems.GridAPI.dateFormat = dateFormat;
 	}
