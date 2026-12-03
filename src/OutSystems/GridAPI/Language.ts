@@ -8,14 +8,10 @@ namespace OutSystems.GridAPI.Language {
 	 */
 	export function AddSupportedLanguage(language: string, filePath: string): void {
 		Performance.SetMark('Language.AddSupportedLanguage');
-		OSFramework.DataGrid.Logging.Log.apiCall(
-			'GridAPI.Language',
-			'#ALL-GRIDS#',
-			`AddSupportedLanguage(${language})`,
-			() => ({
-				filePath,
-			})
-		);
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Language', '#ALL-GRIDS#', 'AddSupportedLanguage', () => ({
+			filePath,
+			language,
+		}));
 
 		if (language !== '') {
 			Providers.DataGrid.Wijmo.Language.AddLanguage(language, filePath);
