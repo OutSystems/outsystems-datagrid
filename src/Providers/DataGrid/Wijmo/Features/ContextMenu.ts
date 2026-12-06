@@ -9,7 +9,8 @@ namespace Providers.DataGrid.Wijmo.Feature {
 			OSFramework.DataGrid.Interface.IDisposable,
 			OSFramework.DataGrid.Feature.IContextMenu
 	{
-		/** Events from the Context Menu  */
+		/** Stable callback reference used to register and remove the context menu listener. */
+		private _boundRightClick: (e: MouseEvent) => void;
 		private _columnBinding: string;
 		private _columnUniqueId: string;
 		private _columnWidgetId: string;
@@ -25,6 +26,7 @@ namespace Providers.DataGrid.Wijmo.Feature {
 
 		constructor(grid: Grid.IGridWijmo) {
 			this._grid = grid;
+			this._boundRightClick = this._handleRightClick.bind(this);
 			this._menuItems = new Map();
 			this._rootMenuItems = [];
 			this._contextMenuEvents = new OSFramework.DataGrid.Event.Feature.ContextMenuEventManager(this);
@@ -347,7 +349,7 @@ namespace Providers.DataGrid.Wijmo.Feature {
 			this._buildProvider();
 
 			const host = this._grid.provider.hostElement;
-			host.addEventListener('contextmenu', this._handleRightClick.bind(this), true);
+			host.addEventListener('contextmenu', this._boundRightClick, true);
 		}
 
 		public changeProperty(menuItemId: string, propertyName: string, propertyValue: unknown): void {
@@ -371,7 +373,7 @@ namespace Providers.DataGrid.Wijmo.Feature {
 		}
 
 		public dispose(): void {
-			this._grid.provider.hostElement.removeEventListener('contextmenu', this._handleRightClick.bind(this), true);
+			this._grid.provider.hostElement.removeEventListener('contextmenu', this._boundRightClick, true);
 			this._provider.dispose();
 			this._provider = undefined;
 			this._menuItems = undefined;
