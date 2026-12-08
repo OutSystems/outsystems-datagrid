@@ -19,7 +19,16 @@ namespace OutSystems.GridAPI.ColumnManager.Events {
 			callback: typeof callback === 'function' ? (callback?.name ?? 'anonymous') : 'not a function',
 		}));
 		const column = GetColumnById(columnID);
-		//TODO: [RGRIDT-636] in case the column is not found we should trigger an error.
+
+		//[RGRIDT-636] in case the column is not found, an error is triggered.
+		if (!column) {
+			OSFramework.DataGrid.Logging.Log.error('GridAPI.ColumnManager.Events', columnID, 'Subscribe', () => ({
+				eventName,
+				message: `Column with ID ${columnID} not found.`,
+			}));
+			throw new Error(`Column with ID ${columnID} not found.`);
+		}
+
 		column.columnEvents.addHandler(eventName, callback);
 	}
 }
