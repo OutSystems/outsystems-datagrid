@@ -70,7 +70,7 @@ namespace OSFramework.DataGrid.Event {
 			this._events.forEach((event, eventType) => {
 				listeners[String(eventType)] = event.getHandlersCount();
 			});
-			return { listeners: Object.keys(listeners).length !== 0 ? listeners : '0' };
+			return { listeners: Object.keys(listeners).length !== 0 ? listeners : {} };
 		}
 
 		public hasHandlers(eventType: ET): boolean {
