@@ -15,11 +15,12 @@ namespace OutSystems.GridAPI.ColumnManager.Events {
 	): void {
 		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.ColumnManager.Events', columnID, 'Subscribe', () => ({
 			eventName,
-			callback,
+			hasCallback: typeof callback === 'function',
+			callback: typeof callback === 'function' ? (callback?.name ?? 'anonymous') : 'not a function',
 		}));
 		const column = GetColumnById(columnID);
-		column.columnEvents.addHandler(eventName, callback);
 		//TODO: [RGRIDT-636] in case the column is not found we should trigger an error.
+		column.columnEvents.addHandler(eventName, callback);
 	}
 }
 
