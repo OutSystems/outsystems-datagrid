@@ -37,4 +37,6 @@ Each ADR should follow the template in `ADR-0000-Title-of-ADR.md`.
 | ADR-0008   | Shape of the Wijmo Upgrade Automation                                | Accepted | 2026-08-25 |
 | ADR-0009   | Wijmo Upgrade to 2026v2-MAJOR (Build 5.20262.60)                     | Accepted | 2026-11-10 |
 | ADR-0010   | Translatable Pagination Page-Button Labels                           | Accepted | 2026-11-20 |
+| ADR-0011   | Troubleshooting log for the DataGrid                                 | Proposed | 2026-12-03 |
 | ADR-0012   | Generate agent context from the source and enforce it in the build   | Proposed | 2026-12-09 |
+| ADR-0013   | Remove Lodash Dependency (renumbered from a second ADR-0005)         | Accepted | 2026-06-02 |

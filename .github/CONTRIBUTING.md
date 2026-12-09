@@ -6,7 +6,7 @@ This repository contains TypeScript code that wraps Wijmo FlexGrid for OutSystem
 
 ### Prerequisites
 
-- Node.js 12 or higher (see `engines` in `package.json`)
+- Node.js 24 or higher (see `engines` in `package.json`)
 - Visual Studio Code (recommended) with extensions listed in `.vscode/extensions.json`
 - For .NET extension work: Visual Studio with .NET Framework 4.7.2
 
