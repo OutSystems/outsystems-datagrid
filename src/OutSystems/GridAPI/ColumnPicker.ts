@@ -11,6 +11,9 @@ namespace OutSystems.GridAPI.ColumnPicker {
 		// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types, @typescript-eslint/no-explicit-any
 	): string {
 		Performance.SetMark('ColumnPicker.SetColumnVisibility');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.ColumnPicker', gridID, 'SetColumnVisibility', () => ({
+			showHiddenColumns,
+		}));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedSetColumnVisibility,

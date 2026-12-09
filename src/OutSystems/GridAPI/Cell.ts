@@ -17,6 +17,12 @@ namespace OutSystems.GridAPI.Cells {
 		errorMessage: string
 	): string {
 		Performance.SetMark('Cells.setValidationStatus');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Cells', gridID, 'SetValidationStatus', () => ({
+			rowIndex,
+			columnID,
+			isValid,
+			errorMessage,
+		}));
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -56,6 +62,11 @@ namespace OutSystems.GridAPI.Cells {
 		triggerOnCellValueChange = true
 	): void {
 		Performance.SetMark('Cells.validateCell');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Cells', gridID, 'ValidateCell', () => ({
+			rowIndex,
+			columnID,
+			triggerOnCellValueChange,
+		}));
 
 		const grid = GridManager.GetGridById(gridID);
 		const column = grid.getColumn(columnID);
@@ -74,6 +85,7 @@ namespace OutSystems.GridAPI.Cells {
 	 */
 	export function ValidateRow(gridID: string, rowIndex: number): string {
 		Performance.SetMark('Cells.validateRow');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Cells', gridID, 'ValidateRow', () => ({ rowIndex }));
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
@@ -111,6 +123,14 @@ namespace OutSystems.GridAPI.Cells {
 		valueIsKey = false
 	): string {
 		Performance.SetMark('Cells.setCellData');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Cells', gridID, 'SetCellData', () => ({
+			rowIndex,
+			columnID,
+			value,
+			showDirtyMark,
+			triggerOnCellValueChange,
+			valueIsKey,
+		}));
 
 		const result = Auxiliary.CreateApiResponse({
 			gridID,

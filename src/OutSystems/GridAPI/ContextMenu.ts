@@ -47,6 +47,10 @@ namespace OutSystems.GridAPI.ContextMenu {
 		clickEvent: OSFramework.DataGrid.Callbacks.ContextMenu.OSClickEvent
 	): void {
 		Performance.SetMark('ContextMenu.addItem');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.ContextMenu', menuItemId, 'AddItem', () => ({
+			enabled,
+			label,
+		}));
 
 		const gridID = GetGridByMenuId(menuItemId);
 
@@ -80,6 +84,7 @@ namespace OutSystems.GridAPI.ContextMenu {
 
 	export function AddSeparator(menuItemId: string): void {
 		Performance.SetMark('ContextMenu.addSeparator');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.ContextMenu', menuItemId, 'AddSeparator');
 
 		const gridID = GetGridByMenuId(menuItemId);
 
@@ -117,6 +122,10 @@ namespace OutSystems.GridAPI.ContextMenu {
 		propertyValue: any
 	): void {
 		Performance.SetMark('ContextMenu.ChangeProperty');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.ContextMenu', menuItemId, 'ChangeProperty', () => ({
+			propertyName,
+			propertyValue,
+		}));
 
 		const gridID = GetGridByMenuId(menuItemId, false);
 
@@ -136,6 +145,7 @@ namespace OutSystems.GridAPI.ContextMenu {
 
 	export function RemoveItem(menuItemId: string): void {
 		Performance.SetMark('ContextMenu.removeItem');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.ContextMenu', menuItemId, 'RemoveItem');
 
 		const gridID = GetGridByMenuId(menuItemId, false);
 

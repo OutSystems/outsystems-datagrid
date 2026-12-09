@@ -10,6 +10,11 @@ namespace OutSystems.GridAPI.Styling {
 	 */
 	export function SetCellCssClass(gridID: string, columnID: string, rowIndex: number, className: string): string {
 		Performance.SetMark('Styling.SetCellCssClass');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Styling', gridID, 'SetCellCssClass', () => ({
+			columnID,
+			rowIndex,
+			className,
+		}));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedSetCellCssClass,
@@ -52,6 +57,11 @@ namespace OutSystems.GridAPI.Styling {
 		applyToHeader: boolean
 	): string {
 		Performance.SetMark('Styling.SetColumnCssClass');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Styling', gridID, 'SetColumnCssClass', () => ({
+			columnID,
+			cssClass,
+			applyToHeader,
+		}));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedSetColumnCssClass,
@@ -79,6 +89,10 @@ namespace OutSystems.GridAPI.Styling {
 	 */
 	export function RemoveAllCssClassesFromCell(gridID: string, columnID: string, rowIndex: number): string {
 		Performance.SetMark('Styling.RemoveAllCssClassesFromCell');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Styling', gridID, 'RemoveAllCssClassesFromCell', () => ({
+			columnID,
+			rowIndex,
+		}));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedRemoveAllCssClassesFromCell,
@@ -114,6 +128,10 @@ namespace OutSystems.GridAPI.Styling {
 	 */
 	export function RemoveColumnCssClass(gridID: string, columnID: string, cssClass: string): string {
 		Performance.SetMark('Styling.RemoveColumnCssClass');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Styling', gridID, 'RemoveColumnCssClass', () => ({
+			columnID,
+			cssClass,
+		}));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedRemoveColumnCssClass,
@@ -148,6 +166,11 @@ namespace OutSystems.GridAPI.Styling {
 		dynamicHeight: boolean
 	): string {
 		Performance.SetMark('ColumnManager.SetColumnWordWrap');
+		OSFramework.DataGrid.Logging.Log.apiCall('GridAPI.Styling', gridID, 'SetColumnWordWrap', () => ({
+			columnID,
+			wordWrapValue,
+			dynamicHeight,
+		}));
 		const result = Auxiliary.CreateApiResponse({
 			gridID,
 			errorCode: OSFramework.DataGrid.Enum.ErrorCodes.API_FailedSetColumnWordWrap,
