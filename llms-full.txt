@@ -257,7 +257,15 @@ The DataGridUtils extension converts OutSystems entities/structures to JSON with
 - `Byte[]` fields are excluded from both data and metadata
 - DateTime: `1900-01-01 00:00:00` maps to empty string, `1900-01-01` with a time to `HH:mm:ss`, date-only to `yyyy-MM-dd`, full to UTC ISO 8601
 
-See `.cursor/rules/project-context.mdc` for detailed extension context including mock types and test runner patterns.
+Tests live in `extension/tests/` (`DataGridUtils.Tests.csproj`, `ConvertData2JSONTests.cs`): a standalone console runner with mock OutSystems types that exits with code 1 on any failure. The project references the compiled DLLs in `Source/NET/Bin/`, so rebuild the extension into `Bin/` before running it. See `.cursor/rules/project-context.mdc` for the mock types and runner pattern.
+
+#### Troubleshooting Log Rules
+
+The built-in troubleshooting log is described in ADR-0011 (`src/OSFramework/DataGrid/Logging/`, wrapper `OutSystems.GridAPI.Log`). When adding to the code:
+
+- Each new public `GridAPI` function must call `apiCall` with its own name.
+- Each new `throw` must log an error first, then `throw new Error(...)`. Use the same name as the function's `apiCall`.
+- Keep messages short and never put application data in them (privacy limits are in ADR-0011).
 
 #### Wijmo Provider Context
 
@@ -609,6 +617,8 @@ PRs targeting `dev` trigger an automated build (`npm install` then `npm run buil
 | `npm run lintfix`  | Auto-fix ESLint issues                         |
 | `npm run prettier` | Format all JS/TS/CSS files                     |
 | `npm run docs`     | Generate TypeDoc documentation                 |
+
+Do not bump `typedoc`, `typedoc-plugin-merge-modules` and `typedoc-umlclass` independently: they must stay compatible with each other (ADR-0006).
 
 `npm run build` must pass without errors or warnings before submitting a PR. `llms-full.txt` and `schemas/` are generated from the source and the docs: if `llms:check` or `schemas:check` fails, run `npm run llms:generate` or `npm run schemas:generate` and commit the result. Run those after changing a public API signature, a config type, an enum, the skill, `llms.txt`, or the documents listed in `scripts/generate-llms-full.js`.
 

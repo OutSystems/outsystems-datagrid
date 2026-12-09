@@ -62,7 +62,15 @@ The DataGridUtils extension converts OutSystems entities/structures to JSON with
 - `Byte[]` fields are excluded from both data and metadata
 - DateTime: `1900-01-01 00:00:00` maps to empty string, `1900-01-01` with a time to `HH:mm:ss`, date-only to `yyyy-MM-dd`, full to UTC ISO 8601
 
-See `.cursor/rules/project-context.mdc` for detailed extension context including mock types and test runner patterns.
+Tests live in `extension/tests/` (`DataGridUtils.Tests.csproj`, `ConvertData2JSONTests.cs`): a standalone console runner with mock OutSystems types that exits with code 1 on any failure. The project references the compiled DLLs in `Source/NET/Bin/`, so rebuild the extension into `Bin/` before running it. See `.cursor/rules/project-context.mdc` for the mock types and runner pattern.
+
+## Troubleshooting Log Rules
+
+The built-in troubleshooting log is described in ADR-0011 (`src/OSFramework/DataGrid/Logging/`, wrapper `OutSystems.GridAPI.Log`). When adding to the code:
+
+- Each new public `GridAPI` function must call `apiCall` with its own name.
+- Each new `throw` must log an error first, then `throw new Error(...)`. Use the same name as the function's `apiCall`.
+- Keep messages short and never put application data in them (privacy limits are in ADR-0011).
 
 ## Wijmo Provider Context
 

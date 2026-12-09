@@ -82,6 +82,8 @@ PRs targeting `dev` trigger an automated build (`npm install` then `npm run buil
 | `npm run prettier` | Format all JS/TS/CSS files                     |
 | `npm run docs`     | Generate TypeDoc documentation                 |
 
+Do not bump `typedoc`, `typedoc-plugin-merge-modules` and `typedoc-umlclass` independently: they must stay compatible with each other (ADR-0006).
+
 `npm run build` must pass without errors or warnings before submitting a PR. `llms-full.txt` and `schemas/` are generated from the source and the docs: if `llms:check` or `schemas:check` fails, run `npm run llms:generate` or `npm run schemas:generate` and commit the result. Run those after changing a public API signature, a config type, an enum, the skill, `llms.txt`, or the documents listed in `scripts/generate-llms-full.js`.
 
 ### .NET Extension
