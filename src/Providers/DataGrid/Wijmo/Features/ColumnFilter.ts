@@ -131,6 +131,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 			if (column) {
 				this.changeFilterType(columnID, this.filterType);
 			} else {
+				OSFramework.DataGrid.Logging.Log.error(
+					'ColumnFilter',
+					this._grid,
+					`Invalid column (columnID: ${columnID})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.InvalidColumnIdentifier);
 			}
 		}
@@ -180,6 +185,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 						isNumericalColumn &&
 						(isNaN(parseFloat(condition1.value)) || (condition2 && isNaN(parseFloat(condition2.value))))
 					) {
+						OSFramework.DataGrid.Logging.Log.error(
+							'ColumnFilter',
+							this._grid,
+							`Non-numeric filter value on a numeric column (columnId: ${columnId})`
+						);
 						throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.Filter_InvalidDataType);
 					}
 
@@ -203,6 +213,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 					this._filterChangedHandler(this._filter, focusOnGrid);
 				}
 			} else {
+				OSFramework.DataGrid.Logging.Log.error(
+					'ColumnFilter',
+					this._grid,
+					`Invalid column (columnId: ${columnId})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.InvalidColumnIdentifier);
 			}
 		}
@@ -244,6 +259,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 				// trigger event
 				this._filterChangedHandler(this._filter, focusOnGrid);
 			} else {
+				OSFramework.DataGrid.Logging.Log.error(
+					'ColumnFilter',
+					this._grid,
+					`Invalid column (columnId: ${columnId})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.InvalidColumnIdentifier);
 			}
 		}
@@ -260,6 +280,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 			if (column) {
 				this._filter.getColumnFilter(column.provider).filterType = filterType;
 			} else {
+				OSFramework.DataGrid.Logging.Log.error(
+					'ColumnFilter',
+					this._grid,
+					`Invalid column (columnID: ${columnID})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.InvalidColumnIdentifier);
 			}
 		}
@@ -285,6 +310,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 					this._grid.provider.focus();
 				}
 			} else {
+				OSFramework.DataGrid.Logging.Log.error(
+					'ColumnFilter',
+					this._grid,
+					`Invalid column (columnID: ${columnID})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.InvalidColumnIdentifier);
 			}
 		}
@@ -299,6 +329,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 			if (column) {
 				this.changeFilterType(columnID, wijmo.grid.filter.FilterType.None);
 			} else {
+				OSFramework.DataGrid.Logging.Log.error(
+					'ColumnFilter',
+					this._grid,
+					`Invalid column (columnID: ${columnID})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.InvalidColumnIdentifier);
 			}
 		}
@@ -328,6 +363,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 		 */
 		public setColumnFilterOptions(columnID: string, options: Array<string>, maxVisibleOptions?: number): void {
 			if (!this._grid.config.serverSidePagination) {
+				OSFramework.DataGrid.Logging.Log.error(
+					'ColumnFilter',
+					this._grid,
+					`Server-side pagination required (columnID: ${columnID})`
+				);
 				throw new Error(
 					'The SetColumnFilterOptions action is meant to be used on a Grid with server-side pagination ON.'
 				);
@@ -356,11 +396,21 @@ namespace Providers.DataGrid.Wijmo.Feature {
 					if (maxVisibleOptions > 0)
 						this._filter.getColumnFilter(column.provider).valueFilter.maxValues = maxVisibleOptions;
 				} else {
+					OSFramework.DataGrid.Logging.Log.error(
+						'ColumnFilter',
+						this._grid,
+						`Filter options not supported for this column type (columnID: ${columnID})`
+					);
 					throw new Error(
 						`The SetColumnFilterOptions client action can only be applied to Text, Number, Currency, Dropdown, Checkbox, Date, DateTime Columns.`
 					);
 				}
 			} else {
+				OSFramework.DataGrid.Logging.Log.error(
+					'ColumnFilter',
+					this._grid,
+					`Invalid column (columnID: ${columnID})`
+				);
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.InvalidColumnIdentifier);
 			}
 		}

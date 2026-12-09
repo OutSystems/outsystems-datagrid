@@ -109,10 +109,12 @@ namespace OSFramework.DataGrid.Grid {
 						this.dataSource.flatten();
 						this.gridEvents.trigger(Event.Grid.GridEventType.Initialized, this);
 					} else {
+						Logging.Log.error('Grid', this, 'Auto-generating columns is not supported on an editable grid');
 						//if the grid is marked as editable, and is to be auto generated, we do not support (because of the save)
 						throw new Error(Enum.ErrorMessages.AutoGenerateGridWrite);
 					}
 				} else {
+					Logging.Log.error('Grid', this, `Auto-generating columns is not allowed for this grid.`);
 					//if the grid is not allowed to auto generate the columns (ODC), then this error will be displayed.
 					throw new Error(Enum.ErrorMessages.AutoGenerateGrid);
 				}
@@ -175,7 +177,10 @@ namespace OSFramework.DataGrid.Grid {
 			bindingMatches.forEach((binding) => {
 				// Check if the matching keyword is a property from metadata
 				if (metadata && !metadata.hasOwnProperty(binding)) {
-					throw `The binding "${bindingToValidate}" doesn't match any valid column from the data you specified. ${'\n'} Expected format: "EntityName.FieldName". ${'\n'} For example: "Product_Sample.Name"`;
+					Logging.Log.error('Grid', this, `Invalid binding: ${bindingToValidate}`);
+					throw new Error(
+						`The binding "${bindingToValidate}" doesn't match any valid column from the data you specified. ${'\n'} Expected format: "EntityName.FieldName". ${'\n'} For example: "Product_Sample.Name"`
+					);
 				}
 				// If keyword is a property from metadata then use metadata[keyword] as the new metadata and iterate to the next keyword.
 				metadata = metadata[binding];

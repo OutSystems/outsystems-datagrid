@@ -70,6 +70,7 @@ namespace Providers.DataGrid.Wijmo.Feature {
 
 		public customizeExportingMessage(exportingMessage: string, showMessage = true): void {
 			if (exportingMessage === '' || exportingMessage === undefined) {
+				OSFramework.DataGrid.Logging.Log.error('Export', this._grid, 'Empty exporting message');
 				throw new Error(OSFramework.DataGrid.Enum.ErrorMessages.CustomizeExportingMessageEmptyString);
 			}
 

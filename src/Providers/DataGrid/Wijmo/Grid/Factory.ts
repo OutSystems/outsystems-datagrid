@@ -10,7 +10,8 @@ namespace Providers.DataGrid.Wijmo.Grid {
 				case OSFramework.DataGrid.Enum.GridType.FlexGrid:
 					return new FlexGrid(gridID, configs);
 				default:
-					throw `There is no factory for this type of grid (${type})`;
+					OSFramework.DataGrid.Logging.Log.error('GridFactory', null, `No factory for grid type '${type}'`);
+					throw new Error(`There is no factory for this type of grid (${type})`);
 			}
 		}
 	}

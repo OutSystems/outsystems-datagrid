@@ -67,7 +67,8 @@ namespace OSFramework.DataGrid.Event.Column {
 					event = new OnColumnReorder();
 					break;
 				default:
-					throw `The event '${eventType}' is not supported in a column`;
+					Logging.Log.error('ColumnEvents', this._column, `Unsupported event: ${eventType}`);
+					throw new Error(`The event '${eventType}' is not supported in a column`);
 					break;
 			}
 			return event;
@@ -115,7 +116,8 @@ namespace OSFramework.DataGrid.Event.Column {
 						);
 						break;
 					default:
-						throw `The event '${eventType}' is not supported in a column`;
+						Logging.Log.error('ColumnEvents', this._column, `Unsupported event: ${eventType}`);
+						throw new Error(`The event '${eventType}' is not supported in a column`);
 						break;
 				}
 			}

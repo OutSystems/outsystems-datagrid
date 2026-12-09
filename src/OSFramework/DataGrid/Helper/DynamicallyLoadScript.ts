@@ -17,6 +17,7 @@ namespace OSFramework.DataGrid.Helper {
 			let lang = '';
 			if (result.length > 0) lang = result[0];
 
+			OSFramework.DataGrid.Logging.Log.error('Grid', null, `Language ${lang} does not exist`);
 			throw new Error(`Language ${lang} does not exist`);
 		});
 

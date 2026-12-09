@@ -10,8 +10,18 @@ namespace OSFramework.DataGrid.Helper {
 	 * @param chunkSize Size of splitted array
 	 */
 	export function BatchArray(data: object[], callback: (part: object[]) => void, chunkSize = 10): void {
-		if (!Array.isArray(data)) throw new Error('An array must be passed');
-		if (chunkSize <= 0) throw new Error('Chunk size must be a positive integer');
+		if (!Array.isArray(data)) {
+			OSFramework.DataGrid.Logging.Log.error('Grid', null, `Array expected (received: ${typeof data})`);
+			throw new Error('An array must be passed');
+		}
+		if (chunkSize <= 0) {
+			OSFramework.DataGrid.Logging.Log.error(
+				'Grid',
+				null,
+				`Chunk size must be positive (chunkSize: ${chunkSize})`
+			);
+			throw new Error('Chunk size must be a positive integer');
+		}
 
 		const chunk = Array.from({ length: Math.ceil(data.length / chunkSize) }, (_, i) =>
 			data.slice(i * chunkSize, (i + 1) * chunkSize)
@@ -42,6 +52,7 @@ namespace OSFramework.DataGrid.Helper {
 	export function SetByPath(obj: Record<string, unknown>, path: string, value: unknown): void {
 		const keys = path.split('.');
 		if (keys.some((key) => BLOCKED_PATH_KEYS.has(key))) {
+			OSFramework.DataGrid.Logging.Log.error('Grid', null, `Unsafe path segment (path: ${path})`);
 			throw new Error('Unsafe path segment');
 		}
 		let current: Record<string, unknown> = obj;
@@ -68,7 +79,7 @@ namespace OSFramework.DataGrid.Helper {
 		try {
 			// structuredClone is available in modern environments and handles more
 			// complex cases than JSON methods (like Dates, Maps, Sets, etc.).
-			// Functions are not cloned, and a DOMException will be thrown if the 
+			// Functions are not cloned, and a DOMException will be thrown if the
 			// object contains them.
 			return structuredClone(obj);
 		} catch {
