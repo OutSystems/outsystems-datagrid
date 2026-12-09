@@ -72,14 +72,17 @@ PRs targeting `dev` trigger an automated build (`npm install` then `npm run buil
 | Command            | Description                                    |
 | ------------------ | ---------------------------------------------- |
 | `npm run setup`    | Install dependencies and start dev mode        |
-| `npm run build`    | Production build + lintfix + lint              |
+| `npm run build`    | `build:local`, then `llms:check` and `schemas:check` (what CI runs) |
+| `npm run build:local` | Production build + lintfix + lint (the previous `build`) |
+| `npm run llms:generate` | Regenerate `llms-full.txt` |
+| `npm run schemas:generate` | Regenerate `schemas/*.json` |
 | `npm run dev`      | Start dev server (browser-sync, port 3000)     |
 | `npm run lint`     | Check TypeScript code style (ESLint)           |
 | `npm run lintfix`  | Auto-fix ESLint issues                         |
 | `npm run prettier` | Format all JS/TS/CSS files                     |
 | `npm run docs`     | Generate TypeDoc documentation                 |
 
-`npm run build` must pass without errors or warnings before submitting a PR.
+`npm run build` must pass without errors or warnings before submitting a PR. `llms-full.txt` and `schemas/` are generated from the source and the docs: if `llms:check` or `schemas:check` fails, run `npm run llms:generate` or `npm run schemas:generate` and commit the result. Run those after changing a public API signature, a config type, an enum, the skill, `llms.txt`, or the documents listed in `scripts/generate-llms-full.js`.
 
 ### .NET Extension
 

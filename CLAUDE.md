@@ -16,7 +16,10 @@ OutSystems Data Grid wraps Wijmo FlexGrid v5.20262.60 to deliver enterprise-grad
 | Command            | Purpose                                    |
 | ------------------ | ------------------------------------------ |
 | `npm run setup`    | Install dependencies + start dev mode      |
-| `npm run build`    | Production build + lintfix + lint          |
+| `npm run build`    | `build:local` + `llms:check` + `schemas:check` (what CI runs) |
+| `npm run build:local` | Production build + lintfix + lint (the previous `build`) |
+| `npm run llms:generate` | Regenerate `llms-full.txt` (`llms:check` fails when it is stale) |
+| `npm run schemas:generate` | Regenerate `schemas/*.json` from the source (`schemas:check` fails when stale) |
 | `npm run dev`      | Dev server (browser-sync, port 3000)       |
 | `npm run lint`     | ESLint check                               |
 | `npm run lintfix`  | ESLint auto-fix                            |

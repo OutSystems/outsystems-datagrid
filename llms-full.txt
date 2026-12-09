@@ -1,0 +1,759 @@
+# OutSystems Data Grid
+
+> TypeScript library that wraps the Wijmo FlexGrid behind a string-based public API (`OutSystems.GridAPI`) for OutSystems Reactive Web apps, plus a .NET extension (`DataGridUtils`) that turns OutSystems records into the JSON the grid consumes. The library compiles to a single AMD module, `dist/GridFramework.js`. The Wijmo build is pinned in `package.json`.
+
+Key facts for agents:
+
+- Three layers: `src/OSFramework` (provider-agnostic contracts), `src/OutSystems/GridAPI` (public API), `src/Providers/DataGrid/Wijmo` (Wijmo implementation).
+- Use `OutSystems.GridAPI.*`. The `GridAPI.*` namespaces without the `OutSystems` prefix only forward to it and log a deprecation warning.
+- Inputs such as grid, column and filter configs are JSON strings. Most feature calls return a JSON response string with `isSuccess`, `message` and `code`; `GridManager.CreateGrid` and `GetGridById` throw instead.
+- Column types the factory builds: Action, Calculated, Checkbox, Currency, Date, DateTime, Dropdown, Group, Image, Number, Text.
+- Supported events: grid (Initialized, OnCellClick, OnColumnPickerChange, OnFiltersChange, OnSortChange, OnDataChange, SearchEnded), column (ActionClick, ImageClick, OnCellValueChange, OnColumnReorder), context menu (Opening, Toggle).
+- Do not edit `src/@types/wijmo-*` (vendored) or `extension/DataGridUtils/Templates/NET/` (generated).
+
+## Using the library
+
+- [Consumer skill](https://github.com/OutSystems/outsystems-datagrid/blob/dev/.claude/skills/using-outsystems-data-grid/SKILL.md): public API, grid and column lifecycle, column configs, events, common mistakes, with the source file for each.
+- [API metadata](https://github.com/OutSystems/outsystems-datagrid/blob/dev/schemas/outsystems-data-grid.api.json): generated list of every public function with parameter types, and all enums with values (column types, events, error codes).
+- [Config JSON Schema](https://github.com/OutSystems/outsystems-datagrid/blob/dev/schemas/outsystems-data-grid.config.schema.json): generated types of the JSON passed to `CreateGrid`, `CreateColumn` and its editor config (all keys optional).
+- [Public API sources](https://github.com/OutSystems/outsystems-datagrid/tree/dev/src/OutSystems/GridAPI): one file per feature area.
+- [Error codes](https://github.com/OutSystems/outsystems-datagrid/blob/dev/src/OSFramework/DataGrid/Enum/ErrorCodes.ts): every code the API can return.
+
+## Architecture and contributing
+
+- [ARCHITECTURE.md](https://github.com/OutSystems/outsystems-datagrid/blob/dev/ARCHITECTURE.md): the layers and tenets T1 to T5, with evidence paths.
+- [CLAUDE.md](https://github.com/OutSystems/outsystems-datagrid/blob/dev/CLAUDE.md): repository structure, .NET extension context, security boundaries.
+- [CONTEXT.md](https://github.com/OutSystems/outsystems-datagrid/blob/dev/CONTEXT.md): glossary of Wijmo and upgrade terms.
+- [CONTRIBUTING.md](https://github.com/OutSystems/outsystems-datagrid/blob/dev/.github/CONTRIBUTING.md): setup, branch and PR conventions, build and lint commands.
+- [Architecture decision records](https://github.com/OutSystems/outsystems-datagrid/blob/dev/docs/adr/Readme.md): Wijmo upgrades, fixes and design choices.
+
+## Maintenance
+
+- [Upgrade Wijmo version skill](https://github.com/OutSystems/outsystems-datagrid/blob/dev/.claude/skills/upgrade-wijmo-version/SKILL.md): runbook for adopting a new Wijmo build.
+
+## External references
+
+- [OutSystems Data Grid on Forge (O11)](https://www.outsystems.com/forge/component-overview/9764/outsystems-data-grid-o11)
+- [Living documentation](https://outsystemsui.outsystems.com/OutSystemsDataGridSample/)
+- [Wijmo FlexGrid API](https://developer.mescius.com/wijmo/api/classes/Wijmo_Grid.Flexgrid.html): the provider the grid wraps; check the pinned build first.
+
+# Full text (generated)
+
+Generated from the repository files listed below by scripts/generate-llms-full.js. Do not edit by hand; edit the source files and regenerate.
+
+## Source: .claude/skills/using-outsystems-data-grid/SKILL.md
+
+### Using OutSystems Data Grid
+
+OutSystems Data Grid is a TypeScript library that wraps the Wijmo FlexGrid
+behind a string-based public API (`OutSystems.GridAPI`) for OutSystems Reactive
+Web apps. It compiles to one AMD module, `dist/GridFramework.js`. A .NET
+extension (`extension/DataGridUtils`) converts OutSystems records to the JSON the
+grid consumes. The Wijmo build is pinned in `package.json`; read it there.
+
+#### When to Use
+
+- Calling or explaining `OutSystems.GridAPI.*` (create a grid, columns, data, events).
+- Writing the JSON passed to `CreateGrid` or `CreateColumn`.
+- Finding the file that implements a public call.
+- Adding a column type or a grid feature.
+
+#### When NOT to Use
+
+- Upgrading Wijmo: use the `upgrade-wijmo-version` skill.
+- Wijmo FlexGrid internals: see the Wijmo API reference.
+- The OutSystems-side widget or module wiring (Service Studio): not in this repo.
+
+#### Core rules
+
+1. **Use `OutSystems.GridAPI.*`.** The `GridAPI.*` namespaces without the
+   `OutSystems` prefix only forward to it and log a deprecation warning. Never
+   write new code against them.
+2. **Inputs are JSON strings.** `CreateGrid(gridID, configs)`,
+   `CreateColumn(columnID, type, configs, editorConfig)`, `Filter.ByValue(...,
+   values)` and similar call `JSON.parse` on their string arguments.
+3. **Two response styles.** Most feature calls (`Rows`, `Filter`, `Sort`,
+   `Selection`, `Cells`, ...) return a JSON string
+   `{ "isSuccess", "message", "code", "value"? }` built by
+   `Auxiliary.CreateApiResponse`; failures carry a code from `ErrorCodes`
+   (`GRID-CFG-*`, `GRID-API-*`) and a message, they do not throw. `GridManager`
+   calls differ: `CreateGrid` throws when the id is already registered,
+   `GetGridById` throws when the grid is missing, `InitializeGrid` and
+   `SetGridData` return a boolean.
+4. **A call on a grid that is missing or not ready fails with `GRID-CFG-01001`**
+   (`CFG_GridNotFound`), not with an exception, in the response-string style.
+5. **Layers**: `src/OSFramework` (provider-agnostic contracts, never references
+   `Providers`), `src/OutSystems/GridAPI` (public API), `src/Providers/DataGrid/Wijmo`
+   (Wijmo implementation). Everything is a TypeScript namespace in one AMD file.
+6. **Do not edit** `src/@types/wijmo-*` (vendored) or
+   `extension/DataGridUtils/Templates/NET/` (generated by Integration Studio).
+
+#### Grid lifecycle
+
+| Step | Call | Notes |
+| --- | --- | --- |
+| Create | `GridManager.CreateGrid(gridID, configs)` | Registers the grid and makes it the active grid. Throws if the id exists. Keys: see `IGridConfig` and `FlexGridConfig` in `schemas/`. |
+| Columns | `ColumnManager.CreateColumn(columnID, type, configs, editorConfig)` | Returns `true` when attached. Columns added before `InitializeGrid` are built by it; a column added once the grid is ready is built asynchronously. The grid is found from the column's DOM element, else the active (latest created) grid. `type` is a `ColumnType` value. |
+| Initialize | `GridManager.InitializeGrid(gridID, data)` | Builds the Wijmo grid, then sets data unless `data` is `''` or `'{}'`. |
+| New data | `GridManager.SetGridData(gridID, data)` | Same data rules. When `sanitizeInputValues` is on, data is HTML-sanitized first. |
+| Read changes | `GridManager.GetChangesInGrid(gridID)` | Returns the response string with the pending edits. |
+| After save | `MarkChangesAsSaved`, `MarkChangesAsSavedByKey`, `ClearChanges` | `forceCleanInvalids` also clears validation marks. |
+| Tear down | `GridManager.RemoveGrid(gridID)` / `DestroyGrid` | `RemoveGrid` unregisters and disposes. |
+
+Data comes as `{"data": ..., "metadata": ...}` when produced by the server
+action built on `DataGridUtils.MssConvertData2JSON`; with metadata the grid can
+generate its own columns (`autoGenerateColumns`).
+
+#### Column types
+
+`ColumnType` values: `Action`, `Advanced`, `Checkbox`, `Currency`, `Date`,
+`DateTime`, `Download`, `Dropdown`, `Group`, `Image`, `Number`, `Calculated`,
+`Link`, `Text`, `UpLoad`. `Providers/DataGrid/Wijmo/Columns/Factory.ts`
+(`MakeColumn`) builds these: `Action`, `Calculated`, `Checkbox`, `Currency`,
+`Date`, `DateTime`, `Dropdown`, `Group`, `Image`, `Number`, `Text`. The other
+enum values (`Advanced`, `Download`, `Link`, `UpLoad`) fall to the `default`
+branch, which logs an error and throws `There is no factory for this type of
+column`.
+
+- `configs` (first JSON) is typed by `IColumnConfigs`: `binding`, `header`,
+  `width`, `align`, `visible`, `allowEdit`, `allowSort`, `format`, ... A
+  `binding` such as `{Entity}.[Field]` has the braces and brackets stripped.
+- `editorConfig` (second JSON) is typed by the per-type `*ColumnExtraConfigs`
+  (for example Dropdown takes `datamap`, Number takes `minValue`, `maxValue`,
+  `step`, `decimalPlaces`). The config classes in `Configuration/` can name
+  fields differently from the JSON keys (the Dropdown `datamap` key becomes
+  `dropdownOptions`), so write JSON from the `input-interface` entries in
+  `schemas/outsystems-data-grid.config.schema.json`.
+
+#### Events
+
+Subscribe with the enum values below; callbacks receive the grid id first.
+
+| Scope | Call | Event names |
+| --- | --- | --- |
+| Grid | `GridManager.Events.Subscribe(gridID, eventName, callback)` | `Initialized`, `OnCellClick`, `OnColumnPickerChange`, `OnFiltersChange`, `OnSortChange`, `OnDataChange`, `SearchEnded` |
+| Column | `ColumnManager.Events.Subscribe(columnID, eventName, callback)` | `ActionClick`, `ImageClick`, `OnCellValueChange`, `OnColumnReorder` |
+| Context menu | `ContextMenu.Events.Subscribe(...)` | `Opening`, `Toggle` |
+
+Grid subscriptions made before the grid exists are queued and attached when
+`CreateGrid` runs. Column subscriptions are not queued: `Subscribe` throws
+`Column with ID ... not found` if the column has not been created.
+`Unsubscribe` exists for grid events.
+
+#### Feature areas of the API
+
+Namespaces under `OutSystems.GridAPI` (full signatures in
+`schemas/outsystems-data-grid.api.json`): `GridManager`, `ColumnManager`, `Rows`,
+`Cells`, `Selection`, `Filter`, `Sort`, `Pagination`, `ColumnFreeze`,
+`ColumnPicker`, `ConditionalFormat`, `ContextMenu`, `Export`, `Language`,
+`Search`, `Security`, `Styling`, `View`, `Log`, plus `GetVersion` and
+`GetWijmoFlexGridVersion`.
+
+- Filter values (`ByValue`, `ByCondition`) are JSON strings. `Filter.Search` and `Search.SearchData` are separate calls.
+- Security: `Security.EnableCellDataSanitizer(gridID)` / `DisableCellDataSanitizer(gridID)` toggle CSV-injection protection on export and clipboard. HTML escaping on input is the separate `sanitizeInputValues` grid config.
+- Logging: `Log.Enable`, `Log.GetLogs`, `Log.Copy` for support cases.
+
+#### Where things live
+
+| Concern | Path |
+| --- | --- |
+| Public API | `src/OutSystems/GridAPI/*.ts` |
+| Grid and column contracts | `src/OSFramework/DataGrid/Grid`, `Column`, `Feature` |
+| JSON input types | `src/OSFramework/DataGrid/Types/index.ts` |
+| Config classes | `src/OSFramework/DataGrid/Configuration/` |
+| Enums and error codes | `src/OSFramework/DataGrid/Enum/` |
+| Events | `src/OSFramework/DataGrid/Event/` |
+| Wijmo grid, columns, features | `src/Providers/DataGrid/Wijmo/{Grid,Columns,Features}` |
+| .NET extension | `extension/DataGridUtils/Source/NET/` |
+
+#### Adding a column type (touch points seen in the source)
+
+1. Add the value to `Enum/ColumnType.ts`.
+2. Add the JSON type to `Types/index.ts` (`I<Name>ColumnExtraConfigs`) and a config class in `Configuration/Column/` if it needs fields.
+3. Implement the column in `Providers/DataGrid/Wijmo/Columns/` and add a `case` in `Factory.ts` `MakeColumn`.
+4. Run `npm run schemas:generate` and `npm run llms:generate`, then `npm run build`.
+
+#### Common mistakes
+
+- Calling `GridAPI.*` instead of `OutSystems.GridAPI.*`.
+- Passing an object instead of a JSON string to `CreateGrid`, `CreateColumn` or `Filter.*`.
+- Expecting an exception from a failed feature call: read `isSuccess` and `code` instead.
+- Subscribing to a column event before `CreateColumn`.
+- Writing Dropdown JSON with the class field name (`dropdownOptions`) instead of `datamap`.
+- Using an enum member name where the value is expected (`ColumnType` values are the strings listed above).
+- Editing the vendored Wijmo types or the generated Integration Studio templates.
+
+#### Machine-readable reference
+
+- `schemas/outsystems-data-grid.api.json`: every public function with parameter types, all enums with values.
+- `schemas/outsystems-data-grid.config.schema.json`: the JSON input types and the config classes (all keys optional; the source does not mark required ones).
+
+Both are generated from the source by `npm run schemas:generate` and the build
+fails when they are stale.
+
+## Source: CLAUDE.md
+
+### CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+#### Overview
+
+OutSystems Data Grid wraps Wijmo FlexGrid v5.20262.60 to deliver enterprise-grade spreadsheet functionality in OutSystems Reactive Web applications. The repository contains TypeScript (browser-side grid wrapper) and a .NET extension (server-side data preparation).
+
+#### Foundation Documents
+
+- [ARCHITECTURE.md](./ARCHITECTURE.md) -- five architectural tenets (T1-T5), component boundary descriptions, external integrations table, and build process overview
+- [CONTRIBUTING.md](./.github/CONTRIBUTING.md) -- branch naming (`ROU-12345`), PR title/label requirements, code standards (naming conventions, member ordering, Prettier config), build/test command table, and getting help
+
+#### Command Quick-Reference
+
+| Command            | Purpose                                    |
+| ------------------ | ------------------------------------------ |
+| `npm run setup`    | Install dependencies + start dev mode      |
+| `npm run build`    | `build:local` + `llms:check` + `schemas:check` (what CI runs) |
+| `npm run build:local` | Production build + lintfix + lint (the previous `build`) |
+| `npm run llms:generate` | Regenerate `llms-full.txt` (`llms:check` fails when it is stale) |
+| `npm run schemas:generate` | Regenerate `schemas/*.json` from the source (`schemas:check` fails when stale) |
+| `npm run dev`      | Dev server (browser-sync, port 3000)       |
+| `npm run lint`     | ESLint check                               |
+| `npm run lintfix`  | ESLint auto-fix                            |
+| `npm run prettier` | Format JS/TS/CSS                           |
+| `npm run docs`     | Generate TypeDoc documentation             |
+
+For .NET extension work, open `extension/DataGridUtils/Source/NET/DataGridUtils.sln` in Visual Studio (targets .NET Framework 4.7.2). Run console tests from `extension/tests/DataGridUtils.Tests.csproj`.
+
+See [CONTRIBUTING.md](./.github/CONTRIBUTING.md) for CI expectations (`npm run build` must pass before PR).
+
+#### Repository Structure
+
+- `src/OSFramework/DataGrid/` -- provider-agnostic interfaces and base classes
+- `src/Providers/DataGrid/Wijmo/` -- Wijmo FlexGrid implementation of framework contracts
+- `src/OutSystems/GridAPI/` -- public JavaScript API consumed by OutSystems apps
+- `src/@types/wijmo-5.20262.60/` -- vendored Wijmo type definitions
+- `extension/DataGridUtils/Source/NET/` -- .NET extension implementation
+- `extension/DataGridUtils/Templates/NET/` -- auto-generated Integration Studio stubs
+- `extension/tests/` -- .NET console test project
+- `gulp/Tasks/` -- Gulp build tasks (TS transpile, SCSS, browser-sync, versioning)
+- `docs/adr/` -- Architecture Decision Records
+
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for component boundary details and the three-layer namespace design (OSFramework / OutSystems / Providers).
+
+#### .NET Extension Context
+
+The DataGridUtils extension converts OutSystems entities/structures to JSON with embedded metadata. Key files under `extension/DataGridUtils/Source/NET/`:
+
+- `Interface.cs` -- public API (`IssDataGridUtils.MssConvertData2JSON`)
+- `DataGridUtils.cs` -- bundles data + metadata into `{"data": ..., "metadata": ...}`
+- `ObtainMetadata.cs` -- reflection-based schema extraction
+- `temp_ardoJSON.cs` -- forked JSON serializer with smart ISO 8601 date handling
+
+**OutSystems field prefix conventions** (stripped in JSON output):
+- `ss` -- simple field, `ssEN` -- entity, `ssST` -- structure
+- `Byte[]` fields are excluded from both data and metadata
+- DateTime: `1900-01-01 00:00:00` maps to empty string, date-only to `yyyy-MM-dd`, full to UTC ISO 8601
+
+See `.cursor/rules/project-context.mdc` for detailed extension context including mock types and test runner patterns.
+
+#### Wijmo Provider Context
+
+When modifying provider layer code (`src/Providers/DataGrid/Wijmo/`), consult Wijmo FlexGrid docs at https://developer.mescius.com/wijmo/api/classes/Wijmo_Grid.Flexgrid.html. Key Wijmo capabilities used:
+
+- Virtual rendering (row/column virtualization for large datasets)
+- Multi-panel architecture (data cells, column headers, row headers, footers)
+- `itemsSource`/`collectionView` for data binding with editing support
+- Selection API (`selection`, `selectedItems`, `selectedRows`)
+- Editing lifecycle (`startEditing`, `finishEditing`, `itemValidator`)
+- Clipboard events (`getClipString`, `copied`, `pasted`)
+
+#### Security Boundaries
+
+Input sanitization occurs at two distinct points -- see [ARCHITECTURE.md](./ARCHITECTURE.md) tenet T5 for rationale:
+
+1. **Data entry** -- HTML escaping via `OSFramework.DataGrid.Helper.Sanitize`
+2. **Data exit** -- CSV injection prevention via `Providers.DataGrid.Wijmo.Features.CellDataSanitizer`
+
+Runtime toggles: `OutSystems.GridAPI.Security.EnableCellDataSanitizer(gridID)` / `DisableCellDataSanitizer(gridID)`
+
+#### Do Not Modify
+
+- `extension/DataGridUtils/Templates/NET/` -- auto-generated by Integration Studio
+- `src/@types/wijmo-5.20262.60/` -- vendored Wijmo type definitions
+
+#### ADRs
+
+Architecture Decision Records live in `docs/adr/`:
+- ADR-0001: Extension .NET Upgrade
+- ADR-0002: Wijmo Upgrade 2026v1
+
+## Source: ARCHITECTURE.md
+
+### OutSystems Data Grid Architecture
+
+> **Repository:** outsystems-datagrid
+> **Runtime Environment:** User Browser (TypeScript/JavaScript) + OutSystems Server (.NET Extension)
+> **Last Updated:** 2026-11-10
+
+#### Overview
+
+OutSystems Data Grid wraps the Wijmo FlexGrid library to deliver enterprise-grade spreadsheet functionality within OutSystems Reactive Web applications. The repository contains a TypeScript library that runs in the browser and a .NET extension that executes server-side to prepare OutSystems entity data for grid consumption.
+
+#### Architecture Diagram
+
+```mermaid
+graph TB
+    %% This repository components
+    Browser["OutSystems Data Grid<br/>Runs on: User Browser"]
+    Extension["DataGridUtils Extension<br/>Runs on: OutSystems Server"]
+
+    %% External services
+    WijmoLib[Wijmo FlexGrid v5.20262.60<br/>EXTERNAL]
+    OSApp[OutSystems Reactive App<br/>EXTERNAL]
+
+    %% Communication flows
+    OSApp -->|JavaScript API calls<br/>Synchronous| Browser
+    Browser -->|Wijmo FlexGrid API<br/>Synchronous| WijmoLib
+    OSApp -->|Server Action calls<br/>Synchronous| Extension
+    Extension -->|Returns JSON with metadata<br/>Synchronous| OSApp
+    Browser -->|DOM rendering<br/>Synchronous| OSApp
+
+    %% Styling
+    classDef thisRepo fill:#e0f2f1,stroke:#00796b,stroke-width:3px
+    classDef external fill:#ffe1e1,stroke:#d32f2f,stroke-width:2px,stroke-dasharray: 5 5
+
+    class Browser,Extension thisRepo
+    class WijmoLib,OSApp external
+```
+
+#### External Integrations
+
+| External Service | Communication Type | Purpose |
+|---|---|---|
+| Wijmo FlexGrid v5.20262.60 | Sync (JavaScript API) | Third-party grid provider offering data virtualization, editing, filtering, sorting, grouping, export, and multi-panel architecture |
+| OutSystems Reactive App | Sync (JavaScript API) | Consumer application instantiating and controlling grid instances via the `OutSystems.GridAPI` public API |
+| OutSystems Platform | Sync (Server Actions) | Host platform executing the .NET extension server-side and loading the compiled JS module client-side |
+| outsystems-datagrid-tests | Sync (WebDriver HTTP) | External test repository validating grid behavior across browsers via WebdriverIO + Cucumber |
+
+#### Architectural Tenets
+
+##### T1. Provider Abstraction Through Interfaces
+
+The framework defines all grid behavior through abstract interfaces and classes in the `OSFramework` namespace, completely isolating OutSystems-specific logic from provider implementation details. Wijmo-specific code resides exclusively in the `Providers` namespace and implements these contracts. This abstraction enables swapping grid providers without modifying the OutSystems API surface or core grid logic.
+
+**Evidence:**
+- `src/OSFramework/DataGrid/Grid/IGrid.ts` - defines grid contract without provider knowledge
+- `src/OSFramework/DataGrid/Column/AbstractColumn.ts` - base column behavior independent of provider
+- `src/Providers/DataGrid/Wijmo/Grid/FlexGrid.ts` (in `FlexGrid` class) - implements `AbstractGrid` with Wijmo provider
+- `src/Providers/DataGrid/Wijmo/Grid/Factory.ts` (in `GridFactory.MakeGrid`) - provider factory creates concrete implementations
+- `src/OSFramework/` - zero references to `Providers` namespace across all 147 files, confirming one-way dependency
+
+##### T2. Namespace-Based Layer Enforcement
+
+TypeScript namespaces (`OSFramework`, `Providers`, `OutSystems`) compile to a single AMD module without ES6 import statements. Layer boundaries are enforced by architectural convention: `OSFramework` must not reference `Providers` directly, `Providers` implements `OSFramework` interfaces, and `OutSystems.GridAPI` orchestrates both layers through factories.
+
+**Rationale:** Namespace-based architecture with single-file compilation prevents circular dependencies and enforces unidirectional data flow. The API layer orchestrates, the framework defines contracts, and providers implement specifics.
+
+**Evidence:**
+- `tsconfig.json` - compiles all TypeScript to single AMD module `dist/GridFramework.js` via `outFile` option
+- `src/OSFramework/` - all 147 files declare `namespace OSFramework`, no references to `Providers` namespace
+- `src/Providers/` - all 59 files declare `namespace Providers` and reference `OSFramework.DataGrid` interfaces
+- `src/OutSystems/GridAPI/GridManager.ts` (in `CreateGrid`) - API layer delegates to `Providers.DataGrid.Wijmo.Grid.GridFactory.MakeGrid`
+
+##### T3. Feature Composition Over Inheritance
+
+Grid capabilities (export, pagination, filtering, sorting, sanitization, etc.) are implemented as composable feature objects that each grid instance aggregates, rather than extending grid classes with feature methods. The `ExposedFeatures` class aggregates 31 feature properties, and the `FeatureBuilder` constructs all features via a fluent builder pattern.
+
+**Rationale:** Composition provides flexibility to enable/disable features dynamically and test features in isolation. Each feature encapsulates its own state and Wijmo event handlers without polluting the grid class.
+
+**Evidence:**
+- `src/OSFramework/DataGrid/Feature/ExposedFeatures.ts` (in `ExposedFeatures` class) - aggregates 31 feature properties into single composable object
+- `src/OSFramework/DataGrid/Feature/` - contains 31 feature interface definitions (`ICalculatedField`, `ICellData`, `IExport`, etc.)
+- `src/Providers/DataGrid/Wijmo/Features/FeatureBuilder.ts` (in `FeatureBuilder` class) - fluent builder constructs all feature instances via `_make*` methods
+- `src/OSFramework/DataGrid/Grid/AbstractGrid.ts` (in `AbstractGrid` class) - grid holds `_features` property of type `Feature.ExposedFeatures`
+
+##### T4. Data Transformation at Server Boundary
+
+Complex data preparation (OutSystems entity records to JSON with metadata extraction) occurs server-side via .NET extension before reaching the browser, keeping client-side code focused on presentation logic.
+
+**Rationale:** Server-side transformation leverages OutSystems runtime metadata and type information unavailable in the browser. This separation reduces client computational load and ensures type-safe data handling with proper date formatting and field-type metadata.
+
+**Evidence:**
+- `extension/DataGridUtils/Source/NET/DataGridUtils.cs` (in `MssConvertData2JSON`) - converts OutSystems objects to JSON with embedded metadata
+- `extension/DataGridUtils/Source/NET/ObtainMetadata.cs` (in `getDataMetadata`) - extracts column types and structure from .NET reflection
+- `extension/DataGridUtils/Source/NET/temp_ardoJSON.cs` - forked JSON serializer handling OutSystems-specific date conventions
+- `src/OutSystems/GridAPI/GridManager.ts` (in `setDataInGrid`) - receives pre-formatted JSON string from server
+
+##### T5. Security Through Sanitization Layers
+
+Input sanitization occurs at two distinct boundaries: when data enters the grid from OutSystems (HTML escaping), and when data exits to clipboard/CSV export (formula injection prevention). The export sanitizer can be dynamically enabled or disabled at runtime via the public API.
+
+**Rationale:** Defense-in-depth through multiple sanitization layers protects against distinct attack vectors (XSS via rendering, CSV injection via export) without coupling concerns. Each sanitization layer addresses specific threat models at appropriate system boundaries.
+
+**Evidence:**
+- `src/OSFramework/DataGrid/Helper/Sanitize.ts` (in `Sanitize` function) - replaces angle brackets with look-alike characters to prevent XSS when rendering user data
+- `src/OutSystems/GridAPI/GridManager.ts` (in `setDataInGrid`) - conditionally sanitizes incoming data when `grid.config.sanitizeInputValues` is enabled
+- `src/Providers/DataGrid/Wijmo/Features/CellDataSanitizer.ts` (in `escapeCsvInjection`) - neutralizes formula characters during clipboard/export operations
+- `src/OutSystems/GridAPI/Security.ts` (in `EnableCellDataSanitizer`/`DisableCellDataSanitizer`) - runtime toggle for CSV injection protection
+
+#### Component Boundaries
+
+##### Browser Runtime (TypeScript)
+
+**OutSystems API Layer** (`src/OutSystems/GridAPI/`)
+Exposes public JavaScript API consumed by OutSystems Reactive applications. Handles grid lifecycle, event subscriptions, and coordinates operations across framework and provider layers. Includes performance instrumentation (`Performance/` subdirectory) wrapping all public API calls with timing marks.
+
+**Framework Layer** (`src/OSFramework/DataGrid/`)
+Provider-agnostic abstractions defining grid contracts, column types, events, features, and data source interfaces. Contains business logic independent of any specific grid library.
+
+**Provider Layer** (`src/Providers/DataGrid/Wijmo/`)
+Wijmo-specific implementations of framework interfaces. Directly interacts with `wijmo.grid.FlexGrid` library and translates between framework abstractions and Wijmo APIs. Leverages Wijmo's multi-panel architecture and row/column virtualization for performance with large datasets.
+
+##### Server Runtime (.NET)
+
+**DataGridUtils Extension** (`extension/DataGridUtils/Source/NET/`)
+OutSystems Integration Studio extension that converts OutSystems entity records and structures to JSON format with embedded metadata. Runs in OutSystems application server process. See `docs/adr/` for .NET upgrade decisions (ADR-0001) and Wijmo upgrade decisions (ADR-0002).
+
+#### Build Process
+
+The TypeScript codebase compiles to a single AMD module (`dist/GridFramework.js`) that OutSystems applications load as a script resource. The .NET extension compiles to a DLL and deploys with OutSystems platform.
+
+Run `npm run build` for production artifacts or `npm run dev` for browser-sync on port 3000. See `gulpfile.js` and `gulp/Tasks/` for build orchestration details.
+
+## Source: CONTEXT.md
+
+### OutSystems Data Grid
+
+The browser-side grid wrapper around the Wijmo FlexGrid library, plus the .NET extension that
+prepares server-side data for it. This glossary fixes the terms used when talking about the grid, its
+third-party library, and the artifacts an upgrade touches.
+
+#### Language
+
+##### The third-party library
+
+**Wijmo**:
+The third-party FlexGrid library the provider layer wraps. Vendor is MESCIUS (formerly GrapeCity).
+_Avoid_: FlexGrid on its own (that is one control within Wijmo), GrapeCity
+
+**Build string**:
+The exact Wijmo build identifier, e.g. `5.20261.52`. The only value that uniquely identifies a
+release; every asset carries it in a file header.
+_Avoid_: version, version number
+
+**Version description**:
+The human-readable release label that pairs a marketing name with a build string, e.g.
+`2026v1-Hotfix Wijmo - Build 5.20261.52`.
+_Avoid_: version name, release name
+
+**Wijmo bundle**:
+One distributable unit of the Wijmo library, e.g. `wijmo.grid`, `wijmo.xlsx`, `wijmo.input`. Ships as
+a `.min.js` runtime file and a matching `.d.ts`.
+_Avoid_: module, Wijmo module, script
+
+**Culture script**:
+The per-language localization file for a Wijmo bundle, e.g. `wijmo.culture.pt.min.js`. There are 50.
+_Avoid_: language file, locale file, translation
+
+##### Where assets come from
+
+**Distribution archive**:
+The Wijmo release ZIP obtained from the vendor or the Jira ticket attachment. The only source for the
+global-flavor type definitions, the unminified stylesheet, and the minified runtime.
+_Avoid_: zip, download, release package
+
+**npm package**:
+The `wijmo` entry in `package.json`. Declares the dependency so tooling and SCA scans can see it; it
+is not a source for any file the repository or the OutSystems module carries.
+_Avoid_: module, npm module, dependency package
+
+**Vendored types**:
+The global-namespace `.d.ts` set tracked under `src/@types/wijmo-<build string>/`. Copied verbatim
+from the distribution archive, never authored.
+_Avoid_: typings, type defs, @types
+
+##### The OutSystems side
+
+**OutSystems module**:
+An OutSystems eSpace, exported as an `.oml` file. The one that carries the grid's runtime assets is
+`OutSystemsDataGrid`.
+_Avoid_: module on its own, espace, app
+
+**Per-branch module**:
+A hand-made clone of the OutSystems module, named after a task branch, used to validate a change
+before it reaches the released module.
+_Avoid_: branch module, test module, dev module
+
+**Changeset**:
+A JSON document describing object replacements to apply to an OutSystems module offline, via the
+OutSystems CLI.
+_Avoid_: patch, diff, migration
+
+**Reactive Data Grid**:
+The Data Grid component for Reactive Web, built from this repository.
+_Avoid_: Data Grid on its own when Web is also in play, DataGrid Reactive
+
+**Web Data Grid**:
+The separate Data Grid component for Traditional Web, built from `outsystems-datagrid-web`. Tracks
+its own, much older Wijmo build string.
+_Avoid_: DataGrid Web, Traditional Grid
+
+##### Documentation targets
+
+**SBOM row**:
+The row naming this component's Wijmo build string in the Confluence software bill of materials for
+external libraries.
+_Avoid_: version table, libraries page entry
+
+**Upgrade runbook**:
+The team-facing procedure for performing a Wijmo upgrade. There must be exactly one.
+_Avoid_: upgrade page, how-to, guide
+
+## Source: .github/CONTRIBUTING.md
+
+### Contributing to OutSystems Data Grid
+
+This repository contains TypeScript code that wraps Wijmo FlexGrid for OutSystems Reactive Web applications, along with a .NET extension for server-side data preparation.
+
+#### Development Setup
+
+##### Prerequisites
+
+- Node.js 12 or higher (see `engines` in `package.json`)
+- Visual Studio Code (recommended) with extensions listed in `.vscode/extensions.json`
+- For .NET extension work: Visual Studio with .NET Framework 4.7.2
+
+##### Initial Setup
+
+```bash
+npm run setup
+```
+
+This installs dependencies and starts development mode with browser-sync on port 3000.
+
+#### Development Workflow
+
+##### Branch Naming
+
+Create branches from `dev` using the JIRA ticket identifier:
+
+```bash
+git checkout dev && git pull
+git checkout -b ROU-12345
+```
+
+Branch names follow the pattern `<JIRA-ID>` (e.g., `ROU-12345`, `RGRIDT-1051`).
+
+##### Commit Format
+
+Include the JIRA ticket ID and a brief description:
+
+```
+ROU-12345: Add new feature for data export
+```
+
+##### PR Title
+
+Must match the regex `^([A-Z][A-Z0-9]*-\d+(:)?\s\w)` -- for example, `ROU-12345: Add CSV export support`. Release and merge branches are exempt from this check.
+
+##### PR Labels
+
+At least one required: `feature`, `bug`, `bugfix`, `dependencies`, `dependency`, `chore`.
+
+Must NOT have the `do not merge` label.
+
+##### PR Description
+
+Use the template (`.github/pull_request_template.md`) which asks for:
+
+- Link to a sample page demonstrating the change
+- What was happening (issue description)
+- What was done (solution description)
+- Test steps and screenshots (animated GIFs preferred)
+- Checklist confirmation (local testing, documentation, ESLint clean)
+
+##### Approval
+
+Requires approval from a UI Components team member. Code ownership is defined in `.github/CODEOWNERS` (`@OutSystems/rd-ui-components`).
+
+##### CI Checks
+
+PRs targeting `dev` trigger an automated build (`npm install` then `npm run build`). PR title and label validations also run automatically.
+
+#### Building and Testing
+
+| Command            | Description                                    |
+| ------------------ | ---------------------------------------------- |
+| `npm run setup`    | Install dependencies and start dev mode        |
+| `npm run build`    | `build:local`, then `llms:check` and `schemas:check` (what CI runs) |
+| `npm run build:local` | Production build + lintfix + lint (the previous `build`) |
+| `npm run llms:generate` | Regenerate `llms-full.txt` |
+| `npm run schemas:generate` | Regenerate `schemas/*.json` |
+| `npm run dev`      | Start dev server (browser-sync, port 3000)     |
+| `npm run lint`     | Check TypeScript code style (ESLint)           |
+| `npm run lintfix`  | Auto-fix ESLint issues                         |
+| `npm run prettier` | Format all JS/TS/CSS files                     |
+| `npm run docs`     | Generate TypeDoc documentation                 |
+
+`npm run build` must pass without errors or warnings before submitting a PR. `llms-full.txt` and `schemas/` are generated from the source and the docs: if `llms:check` or `schemas:check` fails, run `npm run llms:generate` or `npm run schemas:generate` and commit the result. Run those after changing a public API signature, a config type, an enum, the skill, `llms.txt`, or the documents listed in `scripts/generate-llms-full.js`.
+
+##### .NET Extension
+
+For changes to the DataGridUtils extension (`extension/DataGridUtils/Source/NET/`):
+
+1. Open `extension/DataGridUtils/Source/NET/DataGridUtils.sln` in Visual Studio
+2. Build targeting .NET Framework 4.7.2
+3. Run console tests in `extension/tests/DataGridUtils.Tests.csproj`
+
+Do not modify files under `extension/DataGridUtils/Templates/NET/` -- those are auto-generated by Integration Studio.
+
+##### Test Automation
+
+Browser-based integration tests live in a separate private repository (WebDriverIO + Cucumber).
+
+#### Code Standards
+
+##### TypeScript
+
+Enforced by `.eslintrc.json` and `.prettierrc.json`. Run `npm run lintfix` before committing.
+
+**Naming conventions** (enforced by `@typescript-eslint/naming-convention`):
+
+| Selector              | Format              | Underscore        |
+| --------------------- | ------------------- | ----------------- |
+| Exported functions    | `StrictPascalCase`  | --                |
+| Classes               | `StrictPascalCase`  | --                |
+| Interfaces            | `IStrictPascalCase` | prefix with `I`   |
+| Private properties    | `_strictCamelCase`  | leading required  |
+| Public/protected props| `strictCamelCase`   | leading forbidden |
+| Private methods       | `_strictCamelCase`  | leading required  |
+| Public/protected methods | `strictCamelCase` | leading forbidden |
+
+**Member ordering** (enforced by `@typescript-eslint/member-ordering`):
+
+Classes: signature, private fields, protected fields, public fields, constructor, private methods, protected methods, public methods, abstract methods -- alphabetically within each group.
+
+**Formatting** (Prettier): tabs (width 4), single quotes, semicolons required, 120-char line width, ES5 trailing commas.
+
+**Documentation:** Use JSDoc comments on all public APIs. The "Document This" VS Code extension generates stubs when you type `/**` above a function.
+
+##### General Guidelines
+
+- Keep changes scoped to the relevant JIRA ticket
+- Do not modify vendored Wijmo type definitions in `src/@types/`
+- Do not expose sensitive information (server URLs, credentials)
+
+#### Getting Help
+
+- **Forge Discussions:** [Component support page](https://www.outsystems.com/forge/component-discussions/9764/Data+Grid+Reactive)
+- **Internal Slack:** `#rd-uicomponents-contributors` (OutSystems employees)
+- **Trusted Committers:** Available on Slack business days 2PM-3PM PT
+- **Support Email:** [rd.uicomponents.team@outsystems.com](mailto:rd.uicomponents.team@outsystems.com)
+
+#### Useful Resources
+
+- [Living Documentation](https://outsystemsui.outsystems.com/OutSystemsDataGridSample/)
+- [Forge Component - O11](https://www.outsystems.com/forge/component-overview/9764/outsystems-data-grid-o11)
+- [Forge Component - ODC](https://www.outsystems.com/forge/component-overview/15929/outsystems-data-grid-odc)
+- [Sample Application](https://www.outsystems.com/forge/component-overview/9765/data-grid-sample-reactive)
+- [Tutorial: Data Grid in less than 4 minutes](https://www.youtube.com/watch?v=OFXOPrkRlrI)
+
+#### License
+
+This repository belongs to OutSystems. All rights reserved. See [LICENSE](../LICENSE) for details.
+
+## Source: src/OSFramework/DataGrid/Enum/ErrorCodes.ts
+
+```typescript
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+namespace OSFramework.DataGrid.Enum {
+	/**
+	 * Codes that get the associated to specific returning messages indicated wheter the action had success or not.
+	 */
+	export enum ErrorCodes {
+		GRID_SUCCESS = 200,
+		// Error Codes - CONFiguration errors - Any error related with missing or wrong configuration of the application.
+		CFG_GridNotFound = 'GRID-CFG-01001',
+		CFG_ColumnNotFound = 'GRID-CFG-02001',
+
+		// Error Codes - API errors - Specific errors generated when exposing the component client actions API/Framework.
+
+		// PAGINATION
+		API_FailedPaginationGetCurrentPage = 'GRID-API-01001',
+		API_FailedPaginationSetCurrentPage = 'GRID-API-01002',
+		// ROWS
+		API_UnableToAddRow = 'GRID-API-02001',
+		API_FailedAddRow = 'GRID-API-02002',
+		API_UnableToRemoveRow = 'GRID-API-02003',
+		API_FailedRemoveSelectedRow = 'GRID-API-02004',
+		API_FailedApplyRowValidation = 'GRID-API-02005',
+		API_FailedGetRowData = 'GRID-API-02006',
+		API_FailedGetRowNumberByKey = 'GRID-API-02007',
+		API_FailedUpdateAddedRowKey = 'GRID-API-02008',
+		API_FailedUpdateStartingRowHeader = 'GRID-API-02009',
+		API_FailedToggleRowDragging = 'GRID-API-02010',
+		API_FailedRemoveRowList = 'GRID-API-02011',
+		// VIEW
+		API_FailedGetViewLayout = 'GRID-API-03001',
+		API_FailedSetViewLayout = 'GRID-API-03002',
+		// SORT
+		API_FailedClearSort = 'GRID-API-04001',
+		API_FailedColumnSort = 'GRID-API-04002',
+		API_FailedSetUnsortState = 'GRID-API-04003',
+		// SELECTION
+		API_FailedGetAllSelections = 'GRID-API-05001',
+		API_FailedGetAllSelectionsData = 'GRID-API-05002',
+		API_FailedGetCheckedRowsData = 'GRID-API-05003',
+		API_FailedGetSelectedRowsCount = 'GRID-API-05004',
+		API_FailedGetSelectedRowsData = 'GRID-API-05005',
+		API_FailedHasSelectedRows = 'GRID-API-05006',
+		API_FailedSetRowAsSelected = 'GRID-API-05007',
+		API_FailedGetSelectionAverage = 'GRID-API-05008',
+		API_FailedGetSelectionCount = 'GRID-API-05009',
+		API_FailedGetSelectionMax = 'Grid-API-05010',
+		API_FailedGetSelectionMin = 'Grid-API-05011',
+		API_FailedGetSelectionSum = 'GRID-API-05012',
+		// STYLE
+		API_FailedSetCellCssClass = 'GRID-API-06001',
+		API_FailedSetColumnCssClass = 'GRID-API-06002',
+		API_FailedRemoveAllCssClassesFromCell = 'GRID-API-06003',
+		API_FailedRemoveColumnCssClass = 'GRID-API-06004',
+		API_FailedRemoveClass = 'GRID-API-06005',
+		API_FailedRemoveAllClasses = 'GRID-API-06006',
+		API_FailedAddClass = 'GRID-API-06007',
+		// DATA
+		API_FailedGetChangedLines = 'GRID-API-07001',
+		API_FailedMarkChangesAsSaved = 'GRID-API-07002',
+		API_FailedSetCellData = 'GRID-API-07003',
+		API_FailedMarkChangesAsSavedByKey = 'GRID-API-07004',
+		API_FailedClearChanges = 'GRID-API-07005',
+		// VALIDATION
+		API_FailedSetValidationStatus = 'GRID-API-08001',
+		API_FailedSetValidationStatusByKey = 'GRID-API-08002',
+		// FILTER
+		API_FailedFilterCollumnNotFound = 'GRID-API-09001',
+		API_FailedFilterSearch = 'GRID-API-09002',
+		API_FailedFilterActivate = 'GRID-API-09003',
+		API_FailedFilterClear = 'GRID-API-09004',
+		API_FailedFilterDeactivate = 'GRID-API-09005',
+		API_FailedFilterByCondition = 'GRID-API-09006',
+		API_FailedFilterByValue = 'GRID-API-09007',
+		API_FailedFilterSetColumnFilterOptions = 'GRID-API-09008',
+		//COLUMNS
+		API_FailedSetColumnAggregate = 'GRID-API-10001',
+		API_FailedFreezeColumns = 'GRID-API-10002',
+		API_FailedFreezeColumnsByActiveCell = 'GRID-API-10003',
+		API_FailedHasFrozenColumns = 'GRID-API-10004',
+		API_FailedUnfreezeColumns = 'GRID-API-10005',
+		API_FailedAllowCellMerging = 'GRID-API-10006',
+		API_FailedAddColumnToGroupPanel = 'GRID-API-10007',
+		API_FailedSetColumnWordWrap = 'GRID-API-10008',
+		API_FailedSetColumnHeader = 'GRID-API-10009',
+		API_FailedSetNumberAggregateConditionalFormatting = 'GRID-API-10010',
+		API_FailedRemoveColumnsFromGroupPanel = 'GRID-API-10011',
+		//EXPORT
+		API_FailedCustomizeExportingMessage = 'GRID-API-11001',
+		//COLUMNPICKER
+		API_FailedSetColumnVisibility = 'GRID-API-12001',
+	}
+}
+```
