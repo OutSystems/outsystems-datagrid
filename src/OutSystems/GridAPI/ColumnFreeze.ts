@@ -73,8 +73,10 @@ namespace GridAPI.ColumnFreeze {
 	 * @param n Number of columns to freeze, when omitted the active cell will be used, and everything to its left will be freeze
 	 */
 	export function Freeze(gridID: string, n?: number): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ColumnFreeze.Freeze()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ColumnFreeze.Freeze()'`
 		);
 		return OutSystems.GridAPI.ColumnFreeze.Freeze(gridID, n);
 	}
@@ -84,8 +86,10 @@ namespace GridAPI.ColumnFreeze {
 	 * @param gridID The grid where the action will be performed
 	 */
 	export function IsFrozen(gridID: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ColumnFreeze.IsFrozen()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ColumnFreeze.IsFrozen()'`
 		);
 		return OutSystems.GridAPI.ColumnFreeze.IsFrozen(gridID);
 	}
@@ -95,8 +99,10 @@ namespace GridAPI.ColumnFreeze {
 	 * @param gridID The grid where the action will be performed
 	 */
 	export function Unfreeze(gridID: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ColumnFreeze.Unfreeze()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ColumnFreeze.Unfreeze()'`
 		);
 		return OutSystems.GridAPI.ColumnFreeze.Unfreeze(gridID);
 	}

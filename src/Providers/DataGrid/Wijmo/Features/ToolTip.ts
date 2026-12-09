@@ -153,7 +153,11 @@ namespace Providers.DataGrid.Wijmo.Feature {
 			if (cell.classList.contains(Helper.Constants.CssClasses.ColumnGroup)) {
 				this._tooltip.setTooltip(cell, tooltipContent);
 			} else {
-				console.warn(OSFramework.DataGrid.Enum.ErrorMessages.SetColumnHeaderTooltip);
+				OSFramework.DataGrid.Logging.Log.warn(
+					'Tooltip',
+					this._grid,
+					OSFramework.DataGrid.Enum.ErrorMessages.SetColumnHeaderTooltip
+				);
 			}
 		}
 	}

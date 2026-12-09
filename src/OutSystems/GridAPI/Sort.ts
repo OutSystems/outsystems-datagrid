@@ -81,8 +81,10 @@ namespace OutSystems.GridAPI.Sort {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 namespace GridAPI.Sort {
 	export function Clear(gridID: string): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Sort.Clear()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Sort.Clear()'`
 		);
 		return OutSystems.GridAPI.Sort.Clear(gridID);
 	}
@@ -92,15 +94,19 @@ namespace GridAPI.Sort {
 		columnID: string,
 		sorting: OSFramework.DataGrid.OSStructure.Sorting
 	): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Sort.ColumnSort()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Sort.ColumnSort()'`
 		);
 		return OutSystems.GridAPI.Sort.ColumnSort(gridID, columnID, sorting);
 	}
 
 	export function SetUnsortState(gridID: string, hasUnsortState: boolean): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.Sort.SetUnsortState()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.Sort.SetUnsortState()'`
 		);
 		return OutSystems.GridAPI.Sort.SetUnsortState(gridID, hasUnsortState);
 	}

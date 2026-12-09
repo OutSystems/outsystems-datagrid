@@ -41,8 +41,10 @@ namespace GridAPI.ContextMenu.Events {
 		// eslint-disable-next-line
 		callback: OSFramework.DataGrid.Callbacks.ContextMenu.Toggle
 	): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ContextMenu.Events.Subscribe()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ContextMenu.Events.Subscribe()'`
 		);
 		return OutSystems.GridAPI.ContextMenu.Events.Subscribe(menuItemID, eventName, callback);
 	}

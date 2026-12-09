@@ -43,7 +43,11 @@ namespace Providers.DataGrid.Wijmo.Column {
 				wijmo.copy(this.provider, providerConfig);
 				wijmo.copy(this._editor, this._editorConfigs.getProviderConfig());
 			} else {
-				console.log('applyConfigs - Column needs to be build');
+				OSFramework.DataGrid.Logging.Log.warn(
+					'Column',
+					this,
+					'applyConfigs skipped, the column needs to be built'
+				);
 			}
 		}
 

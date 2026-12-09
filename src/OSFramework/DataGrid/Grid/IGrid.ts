@@ -1,6 +1,12 @@
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 namespace OSFramework.DataGrid.Grid {
-	export interface IGrid extends Interface.IBuilder, Interface.IDisposable, Interface.ISearchById, Feature.IView {
+	export interface IGrid
+		extends
+			Interface.IBuilder,
+			Interface.IDisposable,
+			Interface.ISearchById,
+			Logging.ILogConfigSource,
+			Feature.IView {
 		addedRows: Event.Grid.AddNewRowEvent;
 		autoGenerate: boolean;
 		config: Configuration.IConfigurationGrid;

@@ -163,8 +163,10 @@ namespace GridAPI.ContextMenu {
 	 * @param lookUpDOM Search in DOM by the parent Grid
 	 */
 	export function GetGridByMenuId(menuItemId: string, lookUpDOM = true): string {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ContextMenu.GetGridByMenuId()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ContextMenu.GetGridByMenuId()'`
 		);
 		return OutSystems.GridAPI.ContextMenu.GetGridByMenuId(menuItemId, lookUpDOM);
 	}
@@ -183,15 +185,19 @@ namespace GridAPI.ContextMenu {
 		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		clickEvent: OSFramework.DataGrid.Callbacks.ContextMenu.OSClickEvent
 	): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ContextMenu.AddItem()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ContextMenu.AddItem()'`
 		);
 		return OutSystems.GridAPI.ContextMenu.AddItem(menuItemId, label, enabled, clickEvent);
 	}
 
 	export function AddSeparator(menuItemId: string): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ContextMenu.AddSeparator()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ContextMenu.AddSeparator()'`
 		);
 		return OutSystems.GridAPI.ContextMenu.AddSeparator(menuItemId);
 	}
@@ -202,15 +208,19 @@ namespace GridAPI.ContextMenu {
 		// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types, @typescript-eslint/no-explicit-any
 		propertyValue: any
 	): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ContextMenu.ChangeProperty()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ContextMenu.ChangeProperty()'`
 		);
 		return OutSystems.GridAPI.ContextMenu.ChangeProperty(menuItemId, propertyName, propertyValue);
 	}
 
 	export function RemoveItem(menuItemId: string): void {
-		OSFramework.DataGrid.Helper.LogWarningMessage(
-			`${OSFramework.DataGrid.Helper.warningMessage} 'OutSystems.GridAPI.ContextMenu.RemoveItem()'`
+		OSFramework.DataGrid.Logging.Log.warn(
+			'Deprecation',
+			'#API#',
+			`${OSFramework.DataGrid.Logging.LogConstants.DeprecationMessage} 'OutSystems.GridAPI.ContextMenu.RemoveItem()'`
 		);
 		return OutSystems.GridAPI.ContextMenu.RemoveItem(menuItemId);
 	}

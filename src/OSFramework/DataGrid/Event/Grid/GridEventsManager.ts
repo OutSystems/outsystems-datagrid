@@ -15,6 +15,57 @@ namespace OSFramework.DataGrid.Event.Grid {
 			this._grid = grid;
 		}
 
+		private _getLogDetails(event: GridEventType, args: unknown[]): Record<string, unknown> {
+			const details: Record<string, unknown> = { gridId: this._grid.widgetId };
+			// Values (the clicked row, the changed rows, the filter values) are only logged at Debug level.
+			const withValues = Logging.Log.isEnabled(Logging.LogLevel.Debug);
+
+			switch (event) {
+				case GridEventType.OnCellClick: {
+					const [columnId, rowNumber, binding, row] = args;
+					details.binding = binding;
+					details.columnId = columnId;
+					details.rowNumber = rowNumber;
+					if (withValues) {
+						details.row = row;
+					}
+					break;
+				}
+				case GridEventType.OnColumnPickerChange: {
+					const [columnId, binding, isVisible] = args;
+					details.binding = binding;
+					details.columnId = columnId;
+					details.isVisible = isVisible;
+					break;
+				}
+				case GridEventType.OnDataChange: {
+					const changes = args[0] as OSStructure.DataChanges;
+					details.totalRows = changes?.totalRows;
+					if (Array.isArray(changes?.changedRows)) {
+						details.changedRowsCount = changes.changedRows.length;
+					}
+					if (withValues) {
+						details.changedRows = changes?.changedRows;
+					}
+					break;
+				}
+				case GridEventType.OnFiltersChange: {
+					const filters = args[0] as OSStructure.ActiveFilter[];
+					if (Array.isArray(filters)) {
+						details.filteredBindings = filters.map((filter) => filter.binding);
+					}
+					if (withValues) {
+						details.filters = filters;
+					}
+					break;
+				}
+				case GridEventType.OnSortChange:
+					details.sort = args[0];
+					break;
+			}
+			return details;
+		}
+
 		protected getInstanceOfEventType(
 			eventType: GridEventType
 		): OSFramework.DataGrid.Event.IEvent<OSFramework.DataGrid.Grid.IGrid> {
@@ -52,6 +103,12 @@ namespace OSFramework.DataGrid.Event.Grid {
 		public addHandler(eventType: GridEventType, handler: OSFramework.DataGrid.Callbacks.OSGrid.Event): void {
 			//if the grid is already ready, fire immediatly the event.
 			if (eventType === GridEventType.Initialized && this._grid.isReady) {
+				Logging.Log.info('GridEvents', this._grid, 'Raised', () => ({
+					event: eventType,
+					gridId: this._grid.widgetId,
+					late: true,
+					listeners: 1,
+				}));
 				//make the invocation of the handler assync.
 				Helper.AsyncInvocation(handler, this._grid.widgetId, this._grid);
 			} else {
@@ -66,6 +123,10 @@ namespace OSFramework.DataGrid.Event.Grid {
 			// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 			...args
 		): void {
+			// Checked here too, so the function that builds the details is not even created while logging is off.
+			if (Logging.Log.isEnabled(Logging.LogLevel.Info)) {
+				this.logRaised('GridEvents', this._grid, event, () => this._getLogDetails(event, args));
+			}
 			if (this.events.has(event)) {
 				this.events.get(event).trigger(gridObj, gridObj.widgetId, ...args);
 			}
