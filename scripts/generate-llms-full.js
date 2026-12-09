@@ -9,8 +9,8 @@
  * dates and no package version, because the release task bumps the version in
  * a [skip ci] commit without regenerating, which would break --check.
  */
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUTPUT = path.join(ROOT, 'llms-full.txt');
@@ -29,7 +29,7 @@ const SOURCES = [
 const INTERNAL_HOSTS = ['atlassian.net', 'slack.com', 'figma.com', 'dev.azure.com'];
 
 const readNormalized = (relativePath) =>
-	fs.readFileSync(path.join(ROOT, relativePath), 'utf8').replace(/\r\n/g, '\n').trimEnd();
+	fs.readFileSync(path.join(ROOT, relativePath), 'utf8').replaceAll('\r\n', '\n').trimEnd();
 
 const stripFrontmatter = (text) => text.replace(/^---\n[\s\S]*?\n---\n+/, '');
 
@@ -78,7 +78,7 @@ const build = () => {
 const main = () => {
 	const output = build();
 	if (process.argv.includes('--check')) {
-		const current = fs.existsSync(OUTPUT) ? fs.readFileSync(OUTPUT, 'utf8').replace(/\r\n/g, '\n') : '';
+		const current = fs.existsSync(OUTPUT) ? fs.readFileSync(OUTPUT, 'utf8').replaceAll('\r\n', '\n') : '';
 		if (current !== output) {
 			console.error('llms-full.txt is out of date. Run: npm run llms:generate');
 			process.exit(1);
