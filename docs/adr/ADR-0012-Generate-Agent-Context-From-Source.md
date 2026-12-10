@@ -20,6 +20,8 @@ Hand-written descriptions of this go stale. Constraints:
 -   There are no unit tests in this repository, so a mismatch between documentation and code is caught by nothing today.
 -   `package-lock.json` is not committed, so the TypeScript patch version can differ between machines.
 
+The JavaScript API is only half of the surface. An OutSystems app uses the Data Grid mainly through the low-code elements of the OutSystemsDataGrid module: the Grid and column blocks with their parameters, placeholders and events, and the public client and server actions (`ArrangeData`). Agents that only see the JavaScript API write JavaScript nodes for things a block parameter or client action already does. These elements live only in the module, not in `src/`: only Service Studio can read them (its MCP server exposes read tools), CI cannot.
+
 ## Decision Drivers
 
 -   Agent-facing facts must not be able to drift from the code.
@@ -45,6 +47,15 @@ Hand-written descriptions of this go stale. Constraints:
     -   Pros: already a dependency.
     -   Cons: HTML-oriented, large, not shaped for a small agent context; `docs/*` is gitignored.
 
+For the low-code surface:
+
+-   **Option 6: Parse the OML files in the repository**
+    -   Pros: CI could regenerate the file.
+    -   Cons: OML is a proprietary binary format with no supported reader outside Service Studio; the files are several MB each and would have to be committed.
+-   **Option 7: Export from Service Studio, generate, commit the generated file, validate it offline (chosen)**
+    -   Pros: reads the real model (types, defaults, placeholders, the JavaScript each action calls) through the supported read tools; the committed file is reviewable; the offline check catches a file that no longer matches the API file.
+    -   Cons: only someone with the module open in Service Studio can regenerate it; CI cannot tell when the module changed.
+
 ## Decision Outcome
 
 Option 3.
@@ -55,6 +66,15 @@ Option 3.
 -   Outputs contain no version and no date. They normalise line endings and use sorted keys.
 -   A consumer skill, `using-outsystems-data-grid`, carries the judgement that cannot be generated (lifecycle, common mistakes), with an `effectiveness.yml` to measure it.
 
+Option 7, for the low-code surface:
+
+-   `scripts/export-lowcode-source.js` reads the module and the sample module through the Service Studio MCP server (read tools only; Service Studio asks the user to approve access) into a folder that is not committed. `scripts/generate-lowcode.js` turns it into `schemas/outsystems-data-grid.lowcode.json`: every public block (parameters with types, defaults and mandatory flags, placeholders, events), client action (with the `OutSystems.GridAPI` function it calls), server action, structure and enum, plus usage examples from the sample module.
+-   Only public elements are documented. Elements that are not public are left out even when the sample uses them.
+-   Wrong descriptions in the module are corrected in the generated file through an override list in the generator, removed once the module is fixed.
+-   `npm run lowcode:validate` checks the file offline: every type resolves to a built-in type or a public structure or enum, every `jsApi` function exists in `outsystems-data-grid.api.json`, and every example uses documented elements and parameters. `npm run build:lowcode` runs the build plus this check; the default `npm run build` does not run it, so CI is unchanged.
+-   The skill and `llms.txt` are low-code first: blocks, parameters, optional configs, additional blocks and client actions before the JavaScript API, which is presented as the way to extend what they do not offer.
+-   OML files and the exported folder are not committed.
+
 ## Consequences
 
 -   Changing a public signature, a config type, an enum, the skill or one of the bundled documents makes `npm run build` fail until `npm run llms:generate` / `npm run schemas:generate` is run and the result committed. This is documented in `CONTRIBUTING.md`.
@@ -62,7 +82,12 @@ Option 3.
 -   The schemas cannot say which keys are required or which values a plain string accepts, because the source does not encode it.
 -   A different TypeScript patch version could print a type differently and fail `schemas:check` on another machine. If it happens, pin TypeScript exactly or loosen the type printing.
 -   The skill's effect on agent answers is unmeasured until its `effectiveness.yml` has been run.
+-   The low-code file is only as current as the last export. After changing a public block, parameter, placeholder or action in the module, export and regenerate it; nothing fails when this is forgotten, except `lowcode:validate` when the change breaks a reference.
+-   Exporting is slow (the MCP server answers in about 30 s per element; the module and the sample take tens of minutes) and needs Service Studio and an approval.
+-   The low-code file is large (about 200 KB). It is meant to be looked up, not loaded whole.
 
 ## Links
 
 -   ADR-0008: Shape of the Wijmo Upgrade Automation (the upgrade skill the build change touches)
+-   `scripts/export-lowcode-source.js`, `scripts/generate-lowcode.js`
+-   Sample module: https://outsystemsui.outsystems.com/OutSystemsDataGridSample/
