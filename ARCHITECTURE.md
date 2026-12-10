@@ -2,7 +2,7 @@
 
 > **Repository:** outsystems-datagrid
 > **Runtime Environment:** User Browser (TypeScript/JavaScript) + OutSystems Server (.NET Extension)
-> **Last Updated:** 2026-11-10
+> **Last Updated:** 2026-12-09
 
 ## Overview
 
@@ -48,14 +48,14 @@ graph TB
 
 ### T1. Provider Abstraction Through Interfaces
 
-The framework defines all grid behavior through abstract interfaces and classes in the `OSFramework` namespace, completely isolating OutSystems-specific logic from provider implementation details. Wijmo-specific code resides exclusively in the `Providers` namespace and implements these contracts. This abstraction enables swapping grid providers without modifying the OutSystems API surface or core grid logic.
+The framework defines all grid behavior through abstract interfaces and classes in the `OSFramework` namespace, isolating OutSystems-specific logic from provider implementation details. Wijmo implementation code resides in the `Providers` namespace and implements these contracts (the framework layer still names some `wijmo.*` types in signatures, e.g. `AbstractColumn.provider`). This abstraction enables swapping grid providers without modifying the OutSystems API surface or core grid logic.
 
 **Evidence:**
 - `src/OSFramework/DataGrid/Grid/IGrid.ts` - defines grid contract without provider knowledge
 - `src/OSFramework/DataGrid/Column/AbstractColumn.ts` - base column behavior independent of provider
 - `src/Providers/DataGrid/Wijmo/Grid/FlexGrid.ts` (in `FlexGrid` class) - implements `AbstractGrid` with Wijmo provider
 - `src/Providers/DataGrid/Wijmo/Grid/Factory.ts` (in `GridFactory.MakeGrid`) - provider factory creates concrete implementations
-- `src/OSFramework/` - zero references to `Providers` namespace across all 147 files, confirming one-way dependency
+- `src/OSFramework/` - zero references to `Providers` namespace across all 160 files, confirming one-way dependency
 
 ### T2. Namespace-Based Layer Enforcement
 
@@ -65,7 +65,7 @@ TypeScript namespaces (`OSFramework`, `Providers`, `OutSystems`) compile to a si
 
 **Evidence:**
 - `tsconfig.json` - compiles all TypeScript to single AMD module `dist/GridFramework.js` via `outFile` option
-- `src/OSFramework/` - all 147 files declare `namespace OSFramework`, no references to `Providers` namespace
+- `src/OSFramework/` - all 160 files declare `namespace OSFramework`, no references to `Providers` namespace
 - `src/Providers/` - all 59 files declare `namespace Providers` and reference `OSFramework.DataGrid` interfaces
 - `src/OutSystems/GridAPI/GridManager.ts` (in `CreateGrid`) - API layer delegates to `Providers.DataGrid.Wijmo.Grid.GridFactory.MakeGrid`
 
@@ -127,4 +127,4 @@ OutSystems Integration Studio extension that converts OutSystems entity records 
 
 The TypeScript codebase compiles to a single AMD module (`dist/GridFramework.js`) that OutSystems applications load as a script resource. The .NET extension compiles to a DLL and deploys with OutSystems platform.
 
-Run `npm run build` for production artifacts or `npm run dev` for browser-sync on port 3000. See `gulpfile.js` and `gulp/Tasks/` for build orchestration details.
+Run `npm run build` for production artifacts (it also runs `llms:check` and `schemas:check`, which fail when the generated `llms-full.txt` or `schemas/*.json` are stale; regenerate with `npm run llms:generate` / `npm run schemas:generate`) or `npm run dev` for browser-sync on port 3000. See `gulpfile.js` and `gulp/Tasks/` for build orchestration details.

@@ -1,0 +1,104 @@
+# Effectiveness eval for the `using-outsystems-data-grid` skill.
+#
+# Run (needs ANTHROPIC_API_KEY and the koda scripts' requirements installed):
+#   /koda:run-eval .claude/skills/using-outsystems-data-grid/SKILL.md
+#
+# Baseline Claude knows Wijmo FlexGrid but not the OutSystems.GridAPI wrapper, so
+# the skill_scoring points target library-specific facts. Generic competence is
+# deliberately not scored. After a run, move any point with without_skill_avg >= 0.8
+# to prerequisites or drop it.
+
+test_type: "effectiveness"
+name: "using-outsystems-data-grid effectiveness"
+description: "Checks that answers use the real GridAPI surface, JSON-string inputs, event names and file layout"
+
+scenario_1:
+  name: "create_grid_with_columns_and_data"
+
+  codebase:
+    files:
+      - path: "screen-script.js"
+        content: |
+          // Existing OutSystems screen script. The grid and column widgets already exist in the page.
+          const gridId = "OrdersGrid";
+          const data = { data: [{ Id: 1, Name: "A" }], metadata: [] };
+
+  prompt: |
+    In an OutSystems Reactive app using the OutSystems Data Grid library, create the
+    grid, add a text column bound to Name, load the data, and release the grid when the
+    screen closes. Show the API calls.
+
+  validation:
+    prerequisites:
+      - point: "Uses the library's public API"
+        description: "Calls are made through OutSystems.GridAPI.*, not by constructing wijmo.grid.FlexGrid directly and not through the deprecated GridAPI.* namespaces"
+
+    skill_scoring:
+      - point: "Create, columns, initialize order"
+        description: "Calls GridManager.CreateGrid first, and uses ColumnManager.CreateColumn and GridManager.InitializeGrid to add the column and load the data"
+      - point: "JSON string configs"
+        description: "Passes the grid and column configs to CreateGrid and CreateColumn as JSON strings (for example via JSON.stringify), not as plain objects"
+      - point: "Column type value"
+        description: "Passes the column type as the ColumnType value Text (a string), together with a binding key in the column configs"
+      - point: "Tear down"
+        description: "Calls GridManager.RemoveGrid (or DestroyGrid) with the grid id when the screen closes"
+
+scenario_2:
+  name: "events_and_failure_handling"
+
+  codebase:
+    files:
+      - path: "screen-script.js"
+        content: |
+          const gridId = "OrdersGrid";
+          const columnId = "NameColumn";
+
+  prompt: |
+    Using the OutSystems Data Grid library, run code when a cell value changes in the
+    Name column and when the grid's filters change. Also filter the Name column by the
+    value "A" and tell me how to know whether the filter call worked.
+
+  validation:
+    prerequisites:
+      - point: "Uses the library's public API"
+        description: "Subscribes through OutSystems.GridAPI.GridManager.Events.Subscribe and OutSystems.GridAPI.ColumnManager.Events.Subscribe"
+
+    skill_scoring:
+      - point: "Exact event names"
+        description: "Uses the event names OnCellValueChange (column) and OnFiltersChange (grid)"
+      - point: "Column must exist first"
+        description: "States that the column event can only be subscribed after the column was created, because Subscribe throws when the column is not found"
+      - point: "Filter values are JSON"
+        description: "Passes the filter values to OutSystems.GridAPI.Filter.ByValue as a JSON string"
+      - point: "Response is checked"
+        description: "Says the Filter call returns a JSON response string and that success is read from isSuccess and the code, not from an exception"
+
+scenario_3:
+  name: "add_a_new_column_type"
+
+  codebase:
+    files:
+      - path: "notes.md"
+        content: |
+          Task: add a new column type to the Data Grid repository.
+
+  prompt: |
+    I need to add a new column type to the OutSystems Data Grid repository. Which files
+    do I touch, and what do I run before opening the PR?
+
+  validation:
+    prerequisites:
+      - point: "Names real repository paths"
+        description: "Refers to paths under src/OSFramework/DataGrid and src/Providers/DataGrid/Wijmo"
+
+    skill_scoring:
+      - point: "ColumnType enum"
+        description: "Mentions adding the value to the ColumnType enum in src/OSFramework/DataGrid/Enum/ColumnType.ts"
+      - point: "Factory case"
+        description: "Mentions adding a case to MakeColumn in src/Providers/DataGrid/Wijmo/Columns/Factory.ts, and that unknown types throw"
+      - point: "JSON input type"
+        description: "Mentions an I<Name>ColumnExtraConfigs type in src/OSFramework/DataGrid/Types/index.ts"
+      - point: "Regenerate then build"
+        description: "Says to run npm run schemas:generate and npm run llms:generate, then npm run build"
+      - point: "Do not touch generated or vendored files"
+        description: "Warns not to edit src/@types/wijmo-* or extension/DataGridUtils/Templates/NET"

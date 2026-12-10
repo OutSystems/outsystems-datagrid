@@ -6,7 +6,7 @@ This repository contains TypeScript code that wraps Wijmo FlexGrid for OutSystem
 
 ### Prerequisites
 
-- Node.js 12 or higher (see `engines` in `package.json`)
+- Node.js 24 or higher (see `engines` in `package.json`)
 - Visual Studio Code (recommended) with extensions listed in `.vscode/extensions.json`
 - For .NET extension work: Visual Studio with .NET Framework 4.7.2
 
@@ -72,14 +72,27 @@ PRs targeting `dev` trigger an automated build (`npm install` then `npm run buil
 | Command            | Description                                    |
 | ------------------ | ---------------------------------------------- |
 | `npm run setup`    | Install dependencies and start dev mode        |
-| `npm run build`    | Production build + lintfix + lint              |
+| `npm run build`    | `build:local`, then `llms:check` and `schemas:check` (what CI runs) |
+| `npm run build:lowcode` | `build`, then `lowcode:validate` (the build plus the low-code check) |
+| `npm run build:local` | Production build + lintfix + lint (the previous `build`) |
+| `npm run llms:generate` | Regenerate `llms-full.txt` |
+| `npm run schemas:generate` | Regenerate `schemas/*.json` |
+| `npm run lowcode:export` | Export the low-code source from Service Studio (`-- --out .lowcode-source --sample OutSystemsDataGridSample`) |
+| `npm run lowcode:generate` | Regenerate `schemas/outsystems-data-grid.lowcode.json` (`-- --source .lowcode-source`) |
+| `npm run lowcode:validate` | Offline check of the low-code file against the API file |
 | `npm run dev`      | Start dev server (browser-sync, port 3000)     |
 | `npm run lint`     | Check TypeScript code style (ESLint)           |
 | `npm run lintfix`  | Auto-fix ESLint issues                         |
 | `npm run prettier` | Format all JS/TS/CSS files                     |
 | `npm run docs`     | Generate TypeDoc documentation                 |
 
-`npm run build` must pass without errors or warnings before submitting a PR.
+Do not bump `typedoc`, `typedoc-plugin-merge-modules` and `typedoc-umlclass` independently: they must stay compatible with each other (ADR-0006).
+
+`npm run build` must pass without errors or warnings before submitting a PR. `llms-full.txt` and `schemas/` are generated from the source and the docs: if `llms:check` or `schemas:check` fails, run `npm run llms:generate` or `npm run schemas:generate` and commit the result. Run those after changing a public API signature, a config type, an enum, the skill, `llms.txt`, or the documents listed in `scripts/generate-llms-full.js`.
+
+`schemas/outsystems-data-grid.lowcode.json` is different: it describes the public blocks, parameters, placeholders and client/server actions of the OutSystemsDataGrid module, which only Service Studio can read, so `npm run build:lowcode` (the build plus `lowcode:validate`) validates it against `outsystems-data-grid.api.json`, but nothing can regenerate it without Service Studio. The default `npm run build` does not check it, and neither does CI: run `npm run build:lowcode` also when you rename or remove a public JavaScript API function, because the file's `jsApi` entries point at them. After changing a public block, parameter, placeholder or action in the module, export and regenerate it and commit only the generated file. The export needs Service Studio open with the module (and the sample) loaded and its MCP Server enabled; `lowcode:export` asks for an access approval unless `SERVICESTUDIO_MCP_TOKEN` holds a session token, writes only to a new or empty folder (delete `.lowcode-source` first), and fails when it could not read every element: don't generate from a failed export. Do not commit OML files or the exported folder.
+
+`scripts/export-lowcode-source.js` and `scripts/generate-lowcode.js` are shared with the OutSystems Charts and Maps repositories: only the "Product settings" block at the top of each differs. When you change the code below it, make the same change there.
 
 ### .NET Extension
 

@@ -32,3 +32,6 @@ docs/*
 
 # Visual Studio workspace metadata
 **/.vs/
+
+# Low-code export from Service Studio (holds private elements and ids; never commit)
+.lowcode-source/
