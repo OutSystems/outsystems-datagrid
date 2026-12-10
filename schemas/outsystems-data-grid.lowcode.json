@@ -14,12 +14,12 @@
 		{
 			"step": 2,
 			"use": "optional-configs",
-			"what": "The OptionalConfigs structure on a column block for per-column behaviour"
+			"what": "The ...OptionalConfigs structures: OptionalConfigs on the Grid block, ColumnOptionalConfigs and the per-type structure (NumberOptionalConfigs, DateOptionalConfigs, ...) on column blocks, MenuItemOptionalConfigs on menu items"
 		},
 		{
 			"step": 3,
 			"use": "additional-blocks",
-			"what": "Column, Pagination, ContextMenu, Accelerators and event blocks added to the screen"
+			"what": "Column, ContextMenu, Accelerators and event blocks added to the screen"
 		},
 		{
 			"step": 4,
@@ -5772,729 +5772,11 @@
 			],
 			"notes": [
 				"Shows an aggregate function when the column is dragged to the group panel.",
-				"The changes performed by this API cannot be undone by the end-user (Ctrl/Cmd+Z), and require to be programmatically undone.",
-				"ID of the Column block in which the cell should be updated.",
-				"Aggregation function to be shown when the column is on the group panel. \nAggregation functions available: Average, Count, CountAll, First, Last, Maximum, Minimum, None, MaxMinDifference, StandardDeviation, PopStandardDeviation, Sum, Variance and PopulationVariance.",
-				"Shows details about errors that occur after performing the action. It contains a code and a message explaining the error.",
-				"Boolean that indicates if the action was successfully performed."
-			]
-		},
-		{
-			"name": "DependentColumns",
-			"flow": "Sample",
-			"blocks": [
-				{
-					"block": "Grid",
-					"instance": "GridClientSide2",
-					"args": {
-						"IsDataFetched": "FetchData.IsDataFetched",
-						"OptionalConfigs": "{ AllowColumnEdit: True, RowsPerPage: 10 }",
-						"Data": "FetchData.Data"
-					}
-				},
-				{
-					"block": "ContextMenu",
-					"inside": "Grid.ContextMenuPlaceholder",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Copy",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Copy_WithHeaders",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Separator",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export_ToCSV",
-					"inside": "MenuItem_Export.SubMenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export_ToExcel",
-					"inside": "MenuItem_Export.SubMenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Separator",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Column_Freeze",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Column_Unfreeze",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "TextColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.Name\"",
-						"ColumnOptionalConfigs": "{ AllowEdit: False }",
-						"Header": "\"Product Name\""
-					}
-				},
-				{
-					"block": "NumberColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"NumberOptionalConfigs": "{  }",
-						"Binding": "\"Sample_Product.Stock\"",
-						"Header": "\"Stock\"",
-						"Mandatory": "{ IsMandatory: True }"
-					}
-				},
-				{
-					"block": "DateColumn",
-					"instance": "UpdateDate",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"ColumnOptionalConfigs": "{ AllowEdit: False }",
-						"DateOptionalConfigs": "{ DateConditionalFormatRules: DateConditionalList }",
-						"Header": "\"Stock Checked\"",
-						"Binding": "\"CustomDate\"",
-						"Mandatory": "{ IsMandatory: True }"
-					}
-				},
-				{
-					"block": "DateTimeColumn",
-					"instance": "UpdateDateTime",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"DateTime\"",
-						"Header": "\"Updated On\"",
-						"DateTimeOptionalConfigs": "{ DateTimeConditionalFormatRules: DateTimeConditionalList }",
-						"Mandatory": "{ IsMandatory: True }",
-						"ColumnOptionalConfigs": "{ AllowEdit: False }"
-					}
-				}
-			],
-			"clientActions": [
-				{
-					"action": "SetCellData",
-					"args": {
-						"ColumnWidgetId": "UpdateDate.Id",
-						"GridWidgetId": "GridWidgetId",
-						"Value": "CurrDate()",
-						"RowNumber": "RowNumber"
-					}
-				},
-				{
-					"action": "SetCellData",
-					"args": {
-						"RowNumber": "RowNumber",
-						"GridWidgetId": "GridWidgetId",
-						"ColumnWidgetId": "UpdateDateTime.Id",
-						"Value": "CurrDateTime()"
-					}
-				}
-			],
-			"serverActions": [
-				{
-					"action": "ArrangeData",
-					"args": {
-						"Data": "ToObject(GetProducts.List)"
-					}
-				}
-			],
-			"notes": [
-				"The Data Grid allows you to set cell values according to the value of a given cell.",
-				"Imagine a scenario where you have a Data Grid listing products details.",
-				"Some columns can be automatically filled, saving time to the user and assuring data quality. In this example:\n- If",
-				"These columns have conditional format so they will change color when the date is changed using the action SetCellData.",
-				"To set classes, you need to define your custom CSS classes. It’s not possible to use OutSystems default background classes",
-				"You can view this example implemented in the grid below."
-			]
-		},
-		{
-			"name": "FreezeColumnsOnInitialize",
-			"flow": "Sample",
-			"blocks": [
-				{
-					"block": "SearchData",
-					"args": {
-						"GridWidgetId": "Grid.Id"
-					}
-				},
-				{
-					"block": "Grid",
-					"instance": "Grid",
-					"args": {
-						"IsDataFetched": "FetchData.IsDataFetched",
-						"HasGroupPanel": "False",
-						"OptionalConfigs": "{ RowsPerPage: 15 }",
-						"Data": "FetchData.Data"
-					}
-				},
-				{
-					"block": "ContextMenu",
-					"inside": "Grid.ContextMenuPlaceholder",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Copy",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Copy_WithHeaders",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Separator",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export_ToCSV",
-					"inside": "MenuItem_Export.SubMenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export_ToExcel",
-					"inside": "MenuItem_Export.SubMenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Separator",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Column_Freeze",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Column_Unfreeze",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "TextColumn",
-					"instance": "ProductName",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.Name\"",
-						"Header": "\"Product Name\""
-					}
-				},
-				{
-					"block": "DropdownColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.Category\"",
-						"DropdownOptionList": "DropdownValues.DropdownOptionList",
-						"Header": "\"Product category\"",
-						"ColumnOptionalConfigs": "{ Width: 200 }"
-					}
-				},
-				{
-					"block": "CurrencyColumn",
-					"instance": "Price",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.Price\"",
-						"ColumnOptionalConfigs": "{ AllowEdit: True, Width: 200 }",
-						"Header": "\"Price\""
-					}
-				},
-				{
-					"block": "NumberColumn",
-					"instance": "Stock",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Header": "\"Stock\"",
-						"Binding": "\"Sample_Product.Stock\""
-					}
-				},
-				{
-					"block": "DateColumn",
-					"instance": "Date",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.CreatedOn\"",
-						"Header": "\"Date\""
-					}
-				},
-				{
-					"block": "CheckboxColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"ColumnOptionalConfigs": "{  }",
-						"Binding": "\"Sample_Product.IsFavourite\"",
-						"Header": "\"Is Favorite?\""
-					}
-				}
-			],
-			"clientActions": [
-				{
-					"action": "FreezeColumns",
-					"args": {
-						"ColumnsCount": "2",
-						"GridWidgetId": "Grid.Id"
-					}
-				}
-			],
-			"serverActions": [
-				{
-					"action": "ArrangeData",
-					"args": {
-						"Data": "ToObject(GetProducts.List)"
-					}
-				}
-			],
-			"notes": [
-				"In this example, our goal is to create a data grid and freeze the first two columns. It’s important to freeze the columns immediately after creating the data grid. \nThis way, the columns will already be frozen when the grid is loaded and first shown to the end-user block to the screen."
-			]
-		},
-		{
-			"name": "Validation",
-			"flow": "Sample",
-			"blocks": [
-				{
-					"block": "Grid",
-					"instance": "Grid",
-					"args": {
-						"OptionalConfigs": "{ AllowColumnEdit: True, RowsPerPage: 15 }",
-						"Data": "FetchData.Data",
-						"HasGroupPanel": "True",
-						"IsDataFetched": "FetchData.IsDataFetched"
-					}
-				},
-				{
-					"block": "ContextMenu",
-					"inside": "Grid.ContextMenuPlaceholder",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Copy",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Copy_WithHeaders",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Separator",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export_ToCSV",
-					"inside": "MenuItem_Export.SubMenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export_ToExcel",
-					"inside": "MenuItem_Export.SubMenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Separator",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Column_Freeze",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Column_Unfreeze",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "TextColumn",
-					"instance": "ProductName",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Header": "\"Product Name\"",
-						"Binding": "\"Sample_Product.Name\""
-					}
-				},
-				{
-					"block": "DropdownColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"ColumnOptionalConfigs": "{ Width: 200 }",
-						"DropdownOptionList": "DropdownValues.DropdownOptionList",
-						"Binding": "\"Sample_Product.Category\"",
-						"Header": "\"Product category\""
-					}
-				},
-				{
-					"block": "CurrencyColumn",
-					"instance": "Price",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Header": "\"Price\"",
-						"ColumnOptionalConfigs": "{ AllowEdit: True, Width: 200 }",
-						"Binding": "\"Sample_Product.Price\""
-					}
-				},
-				{
-					"block": "NumberColumn",
-					"instance": "Stock",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.Stock\"",
-						"Header": "\"Stock\""
-					}
-				},
-				{
-					"block": "DateColumn",
-					"instance": "Date",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.CreatedOn\"",
-						"Header": "\"Date\""
-					}
-				},
-				{
-					"block": "CheckboxColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"ColumnOptionalConfigs": "{  }",
-						"Header": "\"Is Favorite?\"",
-						"Binding": "\"Sample_Product.IsFavourite\""
-					}
-				}
-			],
-			"clientActions": [
-				{
-					"action": "SetValidationStatus",
-					"args": {
-						"GridWidgetId": "GridWidgetId",
-						"IsValid": "IsValid",
-						"ColumnWidgetId": "ColumnWidgetId",
-						"RowNumber": "RowNumber"
-					}
-				},
-				{
-					"action": "SetValidationStatus",
-					"args": {
-						"GridWidgetId": "GridWidgetId",
-						"IsValid": "IsValid",
-						"RuntimeErrorMessage": "\"Laptops are not available\"",
-						"RowNumber": "RowNumber",
-						"ColumnWidgetId": "ColumnWidgetId"
-					}
-				},
-				{
-					"action": "SetValidationStatus",
-					"args": {
-						"ColumnWidgetId": "ColumnWidgetId",
-						"GridWidgetId": "GridWidgetId",
-						"RowNumber": "RowNumber",
-						"IsValid": "IsValid",
-						"RuntimeErrorMessage": "ErrorMessage"
-					}
-				},
-				{
-					"action": "SetValidationStatus",
-					"args": {
-						"ColumnWidgetId": "ColumnWidgetId",
-						"RowNumber": "RowNumber",
-						"RuntimeErrorMessage": "ErrorMessage",
-						"GridWidgetId": "GridWidgetId",
-						"IsValid": "IsValid"
-					}
-				}
-			],
-			"serverActions": [
-				{
-					"action": "ArrangeData",
-					"args": {
-						"Data": "ToObject(GetProducts.List)"
-					}
-				}
-			],
-			"notes": [
-				"You can use logic to have a better control over the content of each column and validate user inputs. For instance, consider the following project requirements:",
-				"Day in which the stock information was updated",
-				"Imagine a scenario in which, after editing a cell in the stock column, there should be a validation to ensure the value is positive. You can add an event on the Stock column - “OnCellValueChange” - that executes anything inside it associated with this event. And since this is a number column, the handler ends up being “NumberColumnOnCellValueChange”.",
-				"If statements. If the new value doesn't follow the pattern described above after editing a cell, it should be marked as invalid. To do so, use the",
-				"You can also implement other actions besides the validation. For instance, the OnCellValueChange event handler executes validations every time you edit a cell from a column with a handler."
-			]
-		},
-		{
-			"name": "SaveChanges",
-			"flow": "Sample",
-			"blocks": [
-				{
-					"block": "Grid",
-					"instance": "GridClientSide",
-					"args": {
-						"IsDataFetched": "DataServerSide.IsDataFetched",
-						"OptionalConfigs": "{ AllowColumnEdit: True }",
-						"Data": "DataServerSide.Data"
-					}
-				},
-				{
-					"block": "ContextMenu",
-					"inside": "Grid.ContextMenuPlaceholder",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Copy",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Copy_WithHeaders",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Separator",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export_ToCSV",
-					"inside": "MenuItem_Export.SubMenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export_ToExcel",
-					"inside": "MenuItem_Export.SubMenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Separator",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Column_Freeze",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Column_Unfreeze",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "NumberColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.Id\"",
-						"Header": "\"Id\""
-					}
-				},
-				{
-					"block": "TextColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.Name\"",
-						"Mandatory": "{ IsMandatory: True, ErrorMessage: \"Product name is mandatory\" }",
-						"Header": "\"Name\""
-					}
-				},
-				{
-					"block": "TextColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.Description\"",
-						"Header": "\"Description\""
-					}
-				},
-				{
-					"block": "CurrencyColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.Price\"",
-						"Header": "\"Price\""
-					}
-				},
-				{
-					"block": "NumberColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.Stock\"",
-						"Header": "\"Stock\"",
-						"NumberOptionalConfigs": "{ DecimalPlaces: 2 }"
-					}
-				},
-				{
-					"block": "NumberColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"NumberOptionalConfigs": "{ DecimalPlaces: 2 }",
-						"Binding": "\"Sample_Product.MaxStock\"",
-						"Header": "\"MaxStock\""
-					}
-				},
-				{
-					"block": "NumberColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Header": "\"StockThreshold\"",
-						"Binding": "\"Sample_Product.StockThreshold\"",
-						"NumberOptionalConfigs": "{ DecimalPlaces: 2 }"
-					}
-				},
-				{
-					"block": "NumberColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Header": "\"Category\"",
-						"Binding": "\"Sample_Product.Category\""
-					}
-				},
-				{
-					"block": "DateTimeColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.CreatedOn\"",
-						"Header": "\"CreatedOn\""
-					}
-				},
-				{
-					"block": "CheckboxColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.IsFavourite\"",
-						"Header": "\"IsFavourite\""
-					}
-				},
-				{
-					"block": "NumberColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"NumberOptionalConfigs": "{ DecimalPlaces: 2 }",
-						"Header": "\"Rating\"",
-						"Binding": "\"Sample_Product.Rating\""
-					}
-				},
-				{
-					"block": "NumberColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.Likes\"",
-						"Header": "\"Likes\""
-					}
-				},
-				{
-					"block": "TextColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Header": "\"Reference\"",
-						"Binding": "\"Sample_Product.Reference\""
-					}
-				},
-				{
-					"block": "TextColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Header": "\"EAN\"",
-						"Binding": "\"Sample_Product.EAN\""
-					}
-				},
-				{
-					"block": "TextColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Header": "\"Brand\"",
-						"Binding": "\"Sample_Product.Brand\""
-					}
-				},
-				{
-					"block": "TextColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.Model\"",
-						"Header": "\"Model\""
-					}
-				},
-				{
-					"block": "TextColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Header": "\"Weight\"",
-						"Binding": "\"Sample_Product.Weight\""
-					}
-				},
-				{
-					"block": "TextColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.Dimensions\"",
-						"Header": "\"Dimensions\""
-					}
-				}
-			],
-			"clientActions": [
-				{
-					"action": "GetChangedLines",
-					"args": {
-						"GridWidgetId": "GridClientSide.Id"
-					}
-				},
-				{
-					"action": "MarkChangesAsSaved",
-					"args": {
-						"GridWidgetId": "GridClientSide.Id",
-						"ForceCleanInvalids": "CleanInvalids"
-					}
-				}
-			],
-			"serverActions": [
-				{
-					"action": "ArrangeData",
-					"args": {
-						"Data": "ToObject(GetProductsWithOrWithoutProductCategories.List)"
-					}
-				},
-				{
-					"action": "ArrangeData",
-					"args": {
-						"Data": "ToObject(GetProducts.List)"
-					}
-				}
-			],
-			"notes": [
-				"When the Data Grid is in edition mode, it's essential to obtain the lines that were changed by the user.",
-				"In the following sample, you can see how to get, save the lines that were edited, and finally mark them as saved (using the action",
-				"Delete one cell in the colume Name to invalidate that row. Edit values in other columns and rows and then click Save changes. Toggle the Clean invalid cells switch and check the differences."
+				"Responsible to freeze the leftmost columns from grid.",
+				"Responsible to freeze the leftmost columns from grid, considering the active cell.",
+				"Code: Code that tells if there was any success or error resulting from the actions such as adding or removing lines from the grid.",
+				"Message: Message that explains the resulting code from the actions such as adding or removing lines from the grid.",
+				"Id of the grid block to get the changed lines."
 			]
 		},
 		{
@@ -6602,368 +5884,11 @@
 				}
 			],
 			"notes": [
-				"The code can be consulted and the message can be replaced accordingly",
-				"When the Data Grid is in edition mode, the user can always add and remove rows.",
-				"This action returns a boolean that indicates if the action was successfully performed and the API  structure named"
+				"When the Data Grid is in edition mode, the user can always add and remove rows."
 			]
 		},
 		{
-			"name": "SearchingData",
-			"flow": "Sample",
-			"blocks": [
-				{
-					"block": "SearchData",
-					"args": {
-						"PromptMessage": "\"Search data in Grid\"",
-						"HighlightResults": "False",
-						"GridWidgetId": "GridClientSide.Id"
-					}
-				},
-				{
-					"block": "Grid",
-					"instance": "GridClientSide",
-					"args": {
-						"OptionalConfigs": "{  }",
-						"Data": "DataServerSide.Data",
-						"IsDataFetched": "DataServerSide.IsDataFetched"
-					}
-				},
-				{
-					"block": "ContextMenu",
-					"inside": "Grid.ContextMenuPlaceholder",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Copy",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Copy_WithHeaders",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Separator",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export_ToCSV",
-					"inside": "MenuItem_Export.SubMenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export_ToExcel",
-					"inside": "MenuItem_Export.SubMenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Separator",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Column_Freeze",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Column_Unfreeze",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "Grid",
-					"instance": "GridServerSide2",
-					"args": {
-						"OptionalConfigs": "{  }",
-						"Data": "DataServerSide.Data",
-						"IsDataFetched": "DataServerSide.IsDataFetched"
-					}
-				},
-				{
-					"block": "ContextMenu",
-					"inside": "Grid.ContextMenuPlaceholder",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Copy",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Copy_WithHeaders",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Separator",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export_ToCSV",
-					"inside": "MenuItem_Export.SubMenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export_ToExcel",
-					"inside": "MenuItem_Export.SubMenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Separator",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Column_Freeze",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Column_Unfreeze",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				}
-			],
-			"clientActions": [],
-			"serverActions": [
-				{
-					"action": "ArrangeData",
-					"args": {
-						"Data": "ToObject(GetProducts.List)"
-					}
-				}
-			],
-			"notes": [
-				"You can search using the platform mechanisms, where the data will be searched for in the server, as seen below:",
-				"As this approach requires a round trip to the server, it will be designated as"
-			]
-		},
-		{
-			"name": "CustomDelete",
-			"flow": "Sample",
-			"blocks": [
-				{
-					"block": "Grid",
-					"instance": "Grid",
-					"args": {
-						"Data": "DataServerSide.Data",
-						"OptionalConfigs": "{  }",
-						"IsDataFetched": "DataServerSide.IsDataFetched"
-					}
-				},
-				{
-					"block": "ContextMenu",
-					"inside": "Grid.ContextMenuPlaceholder",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_CustomOption",
-					"inside": "ContextMenu.MenuItems",
-					"args": {
-						"Label": "\"Delete Row(s)\""
-					}
-				}
-			],
-			"clientActions": [
-				{
-					"action": "RemoveSelectedRows",
-					"args": {
-						"GridWidgetId": "Grid.Id"
-					}
-				}
-			],
-			"serverActions": [
-				{
-					"action": "ArrangeData",
-					"args": {
-						"Data": "ToObject(GetProductsWithOrWithoutProductCategories.List)"
-					}
-				},
-				{
-					"action": "ArrangeData",
-					"args": {
-						"Data": "ToObject(GetProducts.List)"
-					}
-				}
-			],
-			"notes": [
-				"Using the custom option menu option it is possible to add actions to the context menu. Using the Data Grid",
-				"Select a cell or a cell range and use right click to show the context menu. Select \"Delete Row(s)\" and a confirmation will show. After the confirmation the row will be removed from the grid."
-			]
-		},
-		{
-			"name": "GroupColumns",
-			"flow": "Sample",
-			"blocks": [
-				{
-					"block": "Grid",
-					"instance": "GridClientSide",
-					"args": {
-						"IsDataFetched": "FetchData.IsDataFetched",
-						"OptionalConfigs": "{ AllowColumnEdit: True }",
-						"Data": "FetchData.Data"
-					}
-				},
-				{
-					"block": "ContextMenu",
-					"inside": "Grid.ContextMenuPlaceholder",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Copy",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Copy_WithHeaders",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Separator",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export_ToCSV",
-					"inside": "MenuItem_Export.SubMenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Export_ToExcel",
-					"inside": "MenuItem_Export.SubMenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Separator",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Column_Freeze",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "MenuItem_Column_Unfreeze",
-					"inside": "ContextMenu.MenuItems",
-					"args": {}
-				},
-				{
-					"block": "TextColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Header": "\"Product Name\"",
-						"Binding": "\"Sample_Product.Name\"",
-						"ColumnOptionalConfigs": "{ AllowReorder: False, Width: 200 }"
-					}
-				},
-				{
-					"block": "DropdownColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Header": "\"Product category\"",
-						"DropdownOptionList": "DropdownValues.DropdownOptionList",
-						"Binding": "\"Sample_Product.Category\""
-					}
-				},
-				{
-					"block": "GroupColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Header": "\"Stock info\"",
-						"GroupOptionalConfigs": "{ IsCollapsed: True, CollapseTo: \"Sample_Product.Stock\" }"
-					}
-				},
-				{
-					"block": "NumberColumn",
-					"inside": "GroupColumn.GroupedColumns",
-					"args": {
-						"Header": "\"In stock\"",
-						"ColumnOptionalConfigs": "{ AllowSort: False }",
-						"Binding": "\"Sample_Product.Stock\""
-					}
-				},
-				{
-					"block": "NumberColumn",
-					"inside": "GroupColumn.GroupedColumns",
-					"args": {
-						"Binding": "\"Sample_Product.MaxStock\"",
-						"ColumnOptionalConfigs": "{ AllowSort: False }",
-						"Header": "\"Max stock\""
-					}
-				},
-				{
-					"block": "NumberColumn",
-					"inside": "GroupColumn.GroupedColumns",
-					"args": {
-						"Header": "\"Stock threshold\"",
-						"ColumnOptionalConfigs": "{ AllowSort: False }",
-						"Binding": "\"Sample_Product.StockThreshold\""
-					}
-				},
-				{
-					"block": "CurrencyColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.Price\"",
-						"ColumnOptionalConfigs": "{ AllowResize: False }",
-						"Header": "\"Price\"",
-						"CurrencyOptionalConfigs": "{ Symbol: \"€\" }"
-					}
-				},
-				{
-					"block": "CheckboxColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Header": "\"Is favorite?\"",
-						"Binding": "\"Sample_Product.IsFavourite\""
-					}
-				},
-				{
-					"block": "DateTimeColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.CreatedOn\"",
-						"Header": "\"CreatedOn\""
-					}
-				}
-			],
-			"clientActions": [],
-			"serverActions": [
-				{
-					"action": "ArrangeData",
-					"args": {
-						"Data": "ToObject(GetProducts.List)"
-					}
-				}
-			],
-			"notes": [
-				"Imagine a scenario where we have a grid displaying information about products. We want to have the ability to show and hide information related to product stock. To do that, we will use a Group. The stock group will include all the stock data: Product Stock, Max Stock, and Stock Threshold. We want to allow users to have the ability to collapse/expand the group. If collapsed, users should see only the Product Stock column.",
-				"In the grid below, you can check this example implemented. When you interact with the Stock group by collapsing and expanding it, you can see that it collapses to the Stock column."
-			]
-		},
-		{
-			"name": "DependentDropdowns",
+			"name": "ColumnFormula",
 			"flow": "Sample",
 			"blocks": [
 				{
@@ -6971,8 +5896,8 @@
 					"instance": "GridClientSide",
 					"args": {
 						"Data": "FetchData.Data",
-						"OptionalConfigs": "{ AllowColumnEdit: True }",
-						"IsDataFetched": "FetchData.IsDataFetched"
+						"IsDataFetched": "FetchData.IsDataFetched",
+						"OptionalConfigs": "{ AllowColumnEdit: True }"
 					}
 				},
 				{
@@ -7026,25 +5951,21 @@
 					"args": {}
 				},
 				{
-					"block": "DropdownColumn",
+					"block": "CurrencyColumn",
 					"inside": "Grid.GridColumnsPlaceholder",
 					"args": {
-						"ColumnOptionalConfigs": "{  }",
-						"DropdownOptionList": "DropdownValues.DropdownOptionList",
-						"Mandatory": "{ IsMandatory: True, ErrorMessage: \"This is a mandatory cell\" }",
-						"Binding": "\"Sample_Employee.Department\"",
-						"Header": "\"Department\""
+						"Mandatory": "{ IsMandatory: True }",
+						"Header": "\"Price\"",
+						"CurrencyOptionalConfigs": "{ Symbol: \"€\" }",
+						"Binding": "\"Sample_Product.Price\""
 					}
 				},
 				{
-					"block": "DropdownColumn",
+					"block": "CalculatedColumn",
 					"inside": "Grid.GridColumnsPlaceholder",
 					"args": {
-						"Mandatory": "{ IsMandatory: True, ErrorMessage: \"This is a mandatory cell\" }",
-						"Binding": "\"Sample_Employee.FirstName\"",
-						"DropdownOptionList": "DataAction1.DropdownOptionList",
-						"Header": "\"Employee first name\"",
-						"DropdownOptionalConfigs": "{ ParentBinding: \"Sample_Employee.Department\" }"
+						"Formula": "{ Function: Entities.NumericFunction.Mult, Values: [ \"Sample_Product.Price\", \"0.23\" ] }",
+						"Header": "\"VAT\""
 					}
 				}
 			],
@@ -7053,14 +5974,13 @@
 				{
 					"action": "ArrangeData",
 					"args": {
-						"Data": "ToObject(GetEmployees.List)"
+						"Data": "ToObject(GetProducts.List)"
 					}
 				}
 			],
 			"notes": [
-				"Dependent dropdowns are dropdown columns where the value selected influences the options shown in other dropdown columns. \n\nIn this example, we want to create a data grid with one column for Departments and one column for Employees. The dropdown options shown in the Employee column must be dependent on the option selected from the Department column.",
-				"To do that, start by creating a data grid and retrieve your data. \n\nBesides the data that you want to show on the Data Grid, it’s also necessary to have a data source that binds the department with employees.",
-				"You can view this example implemented in the grid below. If you select a model in the Department column, you can see that the dropdown options shown in the Employee column change."
+				"In this example, our goal is to add a calculated column to a data grid that displays the product price including VAT, in euros. This column displays the multiplication of another grid column (Price) and a numeric value that represents the standard VAT rate (0.23). The content of this new column is updated whenever the Price column is edited.",
+				"You can view this example implemented in the grid below. The column VAT represents the multiplication of the column Price times 0.23."
 			]
 		},
 		{
@@ -7311,12 +6231,435 @@
 				}
 			],
 			"notes": [
-				"The Data Grid allows you to customize rows and cells according to the value of a given cell. In this sample, we present two examples:",
-				"How to apply different background colors",
-				"Imagine a scenario where we have a Data Grid listing products details, including the stock quantity. To make it easier to identify which products we are running out of, we want to format cells according to the values:\n- If",
-				"To set classes, you need to define your custom CSS classes. It’s not possible to use OutSystems default background classes:",
 				"In the grid below, you can check this example implemented. If you change a value of the Stock column, you can see that the formatting adapts according to the value.",
-				"How to conditionally show icons in cells"
+				"You can view this example implemented in the grid below. If you change a value of the Stock column, you can see that the formatting adapts according to the value."
+			]
+		},
+		{
+			"name": "CustomDelete",
+			"flow": "Sample",
+			"blocks": [
+				{
+					"block": "Grid",
+					"instance": "Grid",
+					"args": {
+						"Data": "DataServerSide.Data",
+						"OptionalConfigs": "{  }",
+						"IsDataFetched": "DataServerSide.IsDataFetched"
+					}
+				},
+				{
+					"block": "ContextMenu",
+					"inside": "Grid.ContextMenuPlaceholder",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_CustomOption",
+					"inside": "ContextMenu.MenuItems",
+					"args": {
+						"Label": "\"Delete Row(s)\""
+					}
+				}
+			],
+			"clientActions": [
+				{
+					"action": "RemoveSelectedRows",
+					"args": {
+						"GridWidgetId": "Grid.Id"
+					}
+				}
+			],
+			"serverActions": [
+				{
+					"action": "ArrangeData",
+					"args": {
+						"Data": "ToObject(GetProductsWithOrWithoutProductCategories.List)"
+					}
+				},
+				{
+					"action": "ArrangeData",
+					"args": {
+						"Data": "ToObject(GetProducts.List)"
+					}
+				}
+			],
+			"notes": [
+				"Select a cell or a cell range and use right click to show the context menu. Select \"Delete Row(s)\" and a confirmation will show. After the confirmation the row will be removed from the grid."
+			]
+		},
+		{
+			"name": "CustomHeaderTooltip",
+			"flow": "Sample",
+			"blocks": [
+				{
+					"block": "Grid",
+					"instance": "Grid",
+					"args": {
+						"IsDataFetched": "FetchData.IsDataFetched",
+						"Data": "FetchData.Data",
+						"HasGroupPanel": "True",
+						"OptionalConfigs": "{ AllowColumnEdit: allowEdit, RowsPerPage: 15 }"
+					}
+				},
+				{
+					"block": "ContextMenu",
+					"inside": "Grid.ContextMenuPlaceholder",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Copy",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Copy_WithHeaders",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Separator",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Export",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Export_ToCSV",
+					"inside": "MenuItem_Export.SubMenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Export_ToExcel",
+					"inside": "MenuItem_Export.SubMenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Separator",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Column_Freeze",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Column_Unfreeze",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "TextColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"ColumnOptionalConfigs": "{ AllowReorder: False, Width: 200, HeaderTooltip: CustomHeaderTooltip.Id }",
+						"Binding": "\"Sample_Product.Name\"",
+						"Header": "\"Product Name\""
+					}
+				},
+				{
+					"block": "DropdownColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Header": "\"Product category\"",
+						"Binding": "\"Sample_Product.Category\"",
+						"DropdownOptionList": "DropdownValues.DropdownOptionList"
+					}
+				},
+				{
+					"block": "CurrencyColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Binding": "\"Sample_Product.Price\"",
+						"CurrencyOptionalConfigs": "{ Symbol: \"€\" }",
+						"ColumnOptionalConfigs": "{ AllowResize: False }",
+						"Header": "\"Price\""
+					}
+				},
+				{
+					"block": "NumberColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Header": "\"In stock\"",
+						"Binding": "\"Sample_Product.Stock\"",
+						"ColumnOptionalConfigs": "{ AllowSort: False }"
+					}
+				},
+				{
+					"block": "DateColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Header": "\"Stock update\"",
+						"Binding": "\"CustomDate\""
+					}
+				},
+				{
+					"block": "CheckboxColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Header": "\"Is favorite?\"",
+						"Binding": "\"Sample_Product.IsFavourite\""
+					}
+				}
+			],
+			"clientActions": [],
+			"serverActions": [
+				{
+					"action": "ArrangeData",
+					"args": {
+						"Data": "ToObject(GetProducts.List)"
+					}
+				}
+			],
+			"notes": [
+				"We have a Data Grid displaying information about products. When users hover on the header of the Product Name column, we want to display an icon."
+			]
+		},
+		{
+			"name": "DependentColumns",
+			"flow": "Sample",
+			"blocks": [
+				{
+					"block": "Grid",
+					"instance": "GridClientSide2",
+					"args": {
+						"IsDataFetched": "FetchData.IsDataFetched",
+						"OptionalConfigs": "{ AllowColumnEdit: True, RowsPerPage: 10 }",
+						"Data": "FetchData.Data"
+					}
+				},
+				{
+					"block": "ContextMenu",
+					"inside": "Grid.ContextMenuPlaceholder",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Copy",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Copy_WithHeaders",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Separator",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Export",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Export_ToCSV",
+					"inside": "MenuItem_Export.SubMenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Export_ToExcel",
+					"inside": "MenuItem_Export.SubMenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Separator",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Column_Freeze",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Column_Unfreeze",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "TextColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Binding": "\"Sample_Product.Name\"",
+						"ColumnOptionalConfigs": "{ AllowEdit: False }",
+						"Header": "\"Product Name\""
+					}
+				},
+				{
+					"block": "NumberColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"NumberOptionalConfigs": "{  }",
+						"Binding": "\"Sample_Product.Stock\"",
+						"Header": "\"Stock\"",
+						"Mandatory": "{ IsMandatory: True }"
+					}
+				},
+				{
+					"block": "DateColumn",
+					"instance": "UpdateDate",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"ColumnOptionalConfigs": "{ AllowEdit: False }",
+						"DateOptionalConfigs": "{ DateConditionalFormatRules: DateConditionalList }",
+						"Header": "\"Stock Checked\"",
+						"Binding": "\"CustomDate\"",
+						"Mandatory": "{ IsMandatory: True }"
+					}
+				},
+				{
+					"block": "DateTimeColumn",
+					"instance": "UpdateDateTime",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Binding": "\"DateTime\"",
+						"Header": "\"Updated On\"",
+						"DateTimeOptionalConfigs": "{ DateTimeConditionalFormatRules: DateTimeConditionalList }",
+						"Mandatory": "{ IsMandatory: True }",
+						"ColumnOptionalConfigs": "{ AllowEdit: False }"
+					}
+				}
+			],
+			"clientActions": [
+				{
+					"action": "SetCellData",
+					"args": {
+						"ColumnWidgetId": "UpdateDate.Id",
+						"GridWidgetId": "GridWidgetId",
+						"Value": "CurrDate()",
+						"RowNumber": "RowNumber"
+					}
+				},
+				{
+					"action": "SetCellData",
+					"args": {
+						"RowNumber": "RowNumber",
+						"GridWidgetId": "GridWidgetId",
+						"ColumnWidgetId": "UpdateDateTime.Id",
+						"Value": "CurrDateTime()"
+					}
+				}
+			],
+			"serverActions": [
+				{
+					"action": "ArrangeData",
+					"args": {
+						"Data": "ToObject(GetProducts.List)"
+					}
+				}
+			],
+			"notes": [
+				"The Data Grid allows you to set cell values according to the value of a given cell.",
+				"Imagine a scenario where you have a Data Grid listing products details.",
+				"These columns have conditional format so they will change color when the date is changed using the action SetCellData.",
+				"You can view this example implemented in the grid below.",
+				"If you change a value of the Stock column, you can see that the other columns being updated."
+			]
+		},
+		{
+			"name": "DependentDropdowns",
+			"flow": "Sample",
+			"blocks": [
+				{
+					"block": "Grid",
+					"instance": "GridClientSide",
+					"args": {
+						"Data": "FetchData.Data",
+						"OptionalConfigs": "{ AllowColumnEdit: True }",
+						"IsDataFetched": "FetchData.IsDataFetched"
+					}
+				},
+				{
+					"block": "ContextMenu",
+					"inside": "Grid.ContextMenuPlaceholder",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Copy",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Copy_WithHeaders",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Separator",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Export",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Export_ToCSV",
+					"inside": "MenuItem_Export.SubMenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Export_ToExcel",
+					"inside": "MenuItem_Export.SubMenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Separator",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Column_Freeze",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Column_Unfreeze",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "DropdownColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"ColumnOptionalConfigs": "{  }",
+						"DropdownOptionList": "DropdownValues.DropdownOptionList",
+						"Mandatory": "{ IsMandatory: True, ErrorMessage: \"This is a mandatory cell\" }",
+						"Binding": "\"Sample_Employee.Department\"",
+						"Header": "\"Department\""
+					}
+				},
+				{
+					"block": "DropdownColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Mandatory": "{ IsMandatory: True, ErrorMessage: \"This is a mandatory cell\" }",
+						"Binding": "\"Sample_Employee.FirstName\"",
+						"DropdownOptionList": "DataAction1.DropdownOptionList",
+						"Header": "\"Employee first name\"",
+						"DropdownOptionalConfigs": "{ ParentBinding: \"Sample_Employee.Department\" }"
+					}
+				}
+			],
+			"clientActions": [],
+			"serverActions": [
+				{
+					"action": "ArrangeData",
+					"args": {
+						"Data": "ToObject(GetEmployees.List)"
+					}
+				}
+			],
+			"notes": [
+				"Dependent dropdowns are dropdown columns where the value selected influences the options shown in other dropdown columns. \n\nIn this example, we want to create a data grid with one column for Departments and one column for Employees. The dropdown options shown in the Employee column must be dependent on the option selected from the Department column.",
+				"To do that, start by creating a data grid and retrieve your data. \n\nBesides the data that you want to show on the Data Grid, it’s also necessary to have a data source that binds the department with employees.",
+				"You can view this example implemented in the grid below. If you select a model in the Department column, you can see that the dropdown options shown in the Employee column change."
 			]
 		},
 		{
@@ -7412,24 +6755,404 @@
 				}
 			],
 			"notes": [
-				"The Data Grid allows you to show different menu items in the",
-				"This feature is only available for grids with columns. Autogenerated grids",
 				"Imagine a scenario where you have a Data Grid listing products details. \nWe want to show a custom menu item in the Context Menu when the user right-clicks on the Price column. \nYou add different menu items and other business logic, based on column clicked, using only one context menu.",
 				"In the grid below, right-click on any cell of the Price and In Stock columns to check the different Context Menus."
 			]
 		},
 		{
-			"name": "WhyColumns",
+			"name": "EndUserMessages",
 			"flow": "Sample",
 			"blocks": [
+				{
+					"block": "Grid",
+					"instance": "GridClientSide",
+					"args": {
+						"IsDataFetched": "DataServerSide.IsDataFetched",
+						"Data": "DataServerSide.Data",
+						"OptionalConfigs": "{  }"
+					}
+				},
+				{
+					"block": "ContextMenu",
+					"inside": "Grid.ContextMenuPlaceholder",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Copy",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Copy_WithHeaders",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Separator",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Export",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Export_ToCSV",
+					"inside": "MenuItem_Export.SubMenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Export_ToExcel",
+					"inside": "MenuItem_Export.SubMenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Separator",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Column_Freeze",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Column_Unfreeze",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				}
+			],
+			"clientActions": [],
+			"serverActions": [
+				{
+					"action": "ArrangeData",
+					"args": {
+						"Data": "ToObject(GetProducts.List)"
+					}
+				}
+			],
+			"notes": [
+				"You can change the messages displayed, as well as the format, to better be understood by the end-user of your the application.",
+				"Using the data grid below, search for \"OutSystems\" and you will see the first message while loading the data and the second one when no data is returned from the data source."
+			]
+		},
+		{
+			"name": "FreezeColumnsOnInitialize",
+			"flow": "Sample",
+			"blocks": [
+				{
+					"block": "SearchData",
+					"args": {
+						"GridWidgetId": "Grid.Id"
+					}
+				},
 				{
 					"block": "Grid",
 					"instance": "Grid",
 					"args": {
 						"IsDataFetched": "FetchData.IsDataFetched",
-						"Data": "FetchData.Data",
-						"OptionalConfigs": "{ AllowColumnEdit: allowEdit, RowsPerPage: 15 }",
-						"HasGroupPanel": "True"
+						"HasGroupPanel": "False",
+						"OptionalConfigs": "{ RowsPerPage: 15 }",
+						"Data": "FetchData.Data"
+					}
+				},
+				{
+					"block": "ContextMenu",
+					"inside": "Grid.ContextMenuPlaceholder",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Copy",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Copy_WithHeaders",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Separator",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Export",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Export_ToCSV",
+					"inside": "MenuItem_Export.SubMenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Export_ToExcel",
+					"inside": "MenuItem_Export.SubMenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Separator",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Column_Freeze",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Column_Unfreeze",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "TextColumn",
+					"instance": "ProductName",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Binding": "\"Sample_Product.Name\"",
+						"Header": "\"Product Name\""
+					}
+				},
+				{
+					"block": "DropdownColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Binding": "\"Sample_Product.Category\"",
+						"DropdownOptionList": "DropdownValues.DropdownOptionList",
+						"Header": "\"Product category\"",
+						"ColumnOptionalConfigs": "{ Width: 200 }"
+					}
+				},
+				{
+					"block": "CurrencyColumn",
+					"instance": "Price",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Binding": "\"Sample_Product.Price\"",
+						"ColumnOptionalConfigs": "{ AllowEdit: True, Width: 200 }",
+						"Header": "\"Price\""
+					}
+				},
+				{
+					"block": "NumberColumn",
+					"instance": "Stock",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Header": "\"Stock\"",
+						"Binding": "\"Sample_Product.Stock\""
+					}
+				},
+				{
+					"block": "DateColumn",
+					"instance": "Date",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Binding": "\"Sample_Product.CreatedOn\"",
+						"Header": "\"Date\""
+					}
+				},
+				{
+					"block": "CheckboxColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"ColumnOptionalConfigs": "{  }",
+						"Binding": "\"Sample_Product.IsFavourite\"",
+						"Header": "\"Is Favorite?\""
+					}
+				}
+			],
+			"clientActions": [
+				{
+					"action": "FreezeColumns",
+					"args": {
+						"ColumnsCount": "2",
+						"GridWidgetId": "Grid.Id"
+					}
+				}
+			],
+			"serverActions": [
+				{
+					"action": "ArrangeData",
+					"args": {
+						"Data": "ToObject(GetProducts.List)"
+					}
+				}
+			],
+			"notes": [
+				"In this example, our goal is to create a data grid and freeze the first two columns. It’s important to freeze the columns immediately after creating the data grid. \nThis way, the columns will already be frozen when the grid is loaded and first shown to the end-user block to the screen."
+			]
+		},
+		{
+			"name": "GroupColumns",
+			"flow": "Sample",
+			"blocks": [
+				{
+					"block": "Grid",
+					"instance": "GridClientSide",
+					"args": {
+						"IsDataFetched": "FetchData.IsDataFetched",
+						"OptionalConfigs": "{ AllowColumnEdit: True }",
+						"Data": "FetchData.Data"
+					}
+				},
+				{
+					"block": "ContextMenu",
+					"inside": "Grid.ContextMenuPlaceholder",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Copy",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Copy_WithHeaders",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Separator",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Export",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Export_ToCSV",
+					"inside": "MenuItem_Export.SubMenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Export_ToExcel",
+					"inside": "MenuItem_Export.SubMenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Separator",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Column_Freeze",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Column_Unfreeze",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "TextColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Header": "\"Product Name\"",
+						"Binding": "\"Sample_Product.Name\"",
+						"ColumnOptionalConfigs": "{ AllowReorder: False, Width: 200 }"
+					}
+				},
+				{
+					"block": "DropdownColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Header": "\"Product category\"",
+						"DropdownOptionList": "DropdownValues.DropdownOptionList",
+						"Binding": "\"Sample_Product.Category\""
+					}
+				},
+				{
+					"block": "GroupColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Header": "\"Stock info\"",
+						"GroupOptionalConfigs": "{ IsCollapsed: True, CollapseTo: \"Sample_Product.Stock\" }"
+					}
+				},
+				{
+					"block": "NumberColumn",
+					"inside": "GroupColumn.GroupedColumns",
+					"args": {
+						"Header": "\"In stock\"",
+						"ColumnOptionalConfigs": "{ AllowSort: False }",
+						"Binding": "\"Sample_Product.Stock\""
+					}
+				},
+				{
+					"block": "NumberColumn",
+					"inside": "GroupColumn.GroupedColumns",
+					"args": {
+						"Binding": "\"Sample_Product.MaxStock\"",
+						"ColumnOptionalConfigs": "{ AllowSort: False }",
+						"Header": "\"Max stock\""
+					}
+				},
+				{
+					"block": "NumberColumn",
+					"inside": "GroupColumn.GroupedColumns",
+					"args": {
+						"Header": "\"Stock threshold\"",
+						"ColumnOptionalConfigs": "{ AllowSort: False }",
+						"Binding": "\"Sample_Product.StockThreshold\""
+					}
+				},
+				{
+					"block": "CurrencyColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Binding": "\"Sample_Product.Price\"",
+						"ColumnOptionalConfigs": "{ AllowResize: False }",
+						"Header": "\"Price\"",
+						"CurrencyOptionalConfigs": "{ Symbol: \"€\" }"
+					}
+				},
+				{
+					"block": "CheckboxColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Header": "\"Is favorite?\"",
+						"Binding": "\"Sample_Product.IsFavourite\""
+					}
+				},
+				{
+					"block": "DateTimeColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Binding": "\"Sample_Product.CreatedOn\"",
+						"Header": "\"CreatedOn\""
+					}
+				}
+			],
+			"clientActions": [],
+			"serverActions": [
+				{
+					"action": "ArrangeData",
+					"args": {
+						"Data": "ToObject(GetProducts.List)"
+					}
+				}
+			],
+			"notes": [
+				"Imagine a scenario where we have a grid displaying information about products. We want to have the ability to show and hide information related to product stock. To do that, we will use a Group. The stock group will include all the stock data: Product Stock, Max Stock, and Stock Threshold. We want to allow users to have the ability to collapse/expand the group. If collapsed, users should see only the Product Stock column.",
+				"In the grid below, you can check this example implemented. When you interact with the Stock group by collapsing and expanding it, you can see that it collapses to the Stock column."
+			]
+		},
+		{
+			"name": "SaveChanges",
+			"flow": "Sample",
+			"blocks": [
+				{
+					"block": "Grid",
+					"instance": "GridClientSide",
+					"args": {
+						"IsDataFetched": "DataServerSide.IsDataFetched",
+						"OptionalConfigs": "{ AllowColumnEdit: True }",
+						"Data": "DataServerSide.Data"
 					}
 				},
 				{
@@ -7486,10 +7209,8 @@
 					"block": "NumberColumn",
 					"inside": "Grid.GridColumnsPlaceholder",
 					"args": {
-						"Header": "\"Product ID\"",
-						"NumberOptionalConfigs": "{ DecimalPlaces: 0 }",
 						"Binding": "\"Sample_Product.Id\"",
-						"ColumnOptionalConfigs": "{ AllowEdit: False, AllowReorder: False, AllowSort: False, Visible: False }"
+						"Header": "\"Id\""
 					}
 				},
 				{
@@ -7497,27 +7218,24 @@
 					"inside": "Grid.GridColumnsPlaceholder",
 					"args": {
 						"Binding": "\"Sample_Product.Name\"",
-						"Header": "\"Product Name\"",
-						"ColumnOptionalConfigs": "{ AllowReorder: False, Width: 200 }"
+						"Mandatory": "{ IsMandatory: True, ErrorMessage: \"Product name is mandatory\" }",
+						"Header": "\"Name\""
 					}
 				},
 				{
-					"block": "DropdownColumn",
+					"block": "TextColumn",
 					"inside": "Grid.GridColumnsPlaceholder",
 					"args": {
-						"DropdownOptionList": "DropdownValues.DropdownOptionList",
-						"Header": "\"Product category\"",
-						"Binding": "\"Sample_Product.Category\""
+						"Binding": "\"Sample_Product.Description\"",
+						"Header": "\"Description\""
 					}
 				},
 				{
 					"block": "CurrencyColumn",
 					"inside": "Grid.GridColumnsPlaceholder",
 					"args": {
-						"CurrencyOptionalConfigs": "{ Symbol: \"€\" }",
-						"Header": "\"Price\"",
 						"Binding": "\"Sample_Product.Price\"",
-						"ColumnOptionalConfigs": "{ AllowResize: False }"
+						"Header": "\"Price\""
 					}
 				},
 				{
@@ -7525,29 +7243,140 @@
 					"inside": "Grid.GridColumnsPlaceholder",
 					"args": {
 						"Binding": "\"Sample_Product.Stock\"",
-						"Header": "\"In stock\"",
-						"ColumnOptionalConfigs": "{ AllowSort: False }"
+						"Header": "\"Stock\"",
+						"NumberOptionalConfigs": "{ DecimalPlaces: 2 }"
 					}
 				},
 				{
-					"block": "DateColumn",
+					"block": "NumberColumn",
 					"inside": "Grid.GridColumnsPlaceholder",
 					"args": {
-						"Binding": "\"CustomDate\"",
-						"Header": "\"Stock update\""
+						"NumberOptionalConfigs": "{ DecimalPlaces: 2 }",
+						"Binding": "\"Sample_Product.MaxStock\"",
+						"Header": "\"MaxStock\""
+					}
+				},
+				{
+					"block": "NumberColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Header": "\"StockThreshold\"",
+						"Binding": "\"Sample_Product.StockThreshold\"",
+						"NumberOptionalConfigs": "{ DecimalPlaces: 2 }"
+					}
+				},
+				{
+					"block": "NumberColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Header": "\"Category\"",
+						"Binding": "\"Sample_Product.Category\""
+					}
+				},
+				{
+					"block": "DateTimeColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Binding": "\"Sample_Product.CreatedOn\"",
+						"Header": "\"CreatedOn\""
 					}
 				},
 				{
 					"block": "CheckboxColumn",
 					"inside": "Grid.GridColumnsPlaceholder",
 					"args": {
-						"Header": "\"Is favorite?\"",
-						"Binding": "\"Sample_Product.IsFavourite\""
+						"Binding": "\"Sample_Product.IsFavourite\"",
+						"Header": "\"IsFavourite\""
+					}
+				},
+				{
+					"block": "NumberColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"NumberOptionalConfigs": "{ DecimalPlaces: 2 }",
+						"Header": "\"Rating\"",
+						"Binding": "\"Sample_Product.Rating\""
+					}
+				},
+				{
+					"block": "NumberColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Binding": "\"Sample_Product.Likes\"",
+						"Header": "\"Likes\""
+					}
+				},
+				{
+					"block": "TextColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Header": "\"Reference\"",
+						"Binding": "\"Sample_Product.Reference\""
+					}
+				},
+				{
+					"block": "TextColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Header": "\"EAN\"",
+						"Binding": "\"Sample_Product.EAN\""
+					}
+				},
+				{
+					"block": "TextColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Header": "\"Brand\"",
+						"Binding": "\"Sample_Product.Brand\""
+					}
+				},
+				{
+					"block": "TextColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Binding": "\"Sample_Product.Model\"",
+						"Header": "\"Model\""
+					}
+				},
+				{
+					"block": "TextColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Header": "\"Weight\"",
+						"Binding": "\"Sample_Product.Weight\""
+					}
+				},
+				{
+					"block": "TextColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Binding": "\"Sample_Product.Dimensions\"",
+						"Header": "\"Dimensions\""
 					}
 				}
 			],
-			"clientActions": [],
+			"clientActions": [
+				{
+					"action": "GetChangedLines",
+					"args": {
+						"GridWidgetId": "GridClientSide.Id"
+					}
+				},
+				{
+					"action": "MarkChangesAsSaved",
+					"args": {
+						"GridWidgetId": "GridClientSide.Id",
+						"ForceCleanInvalids": "CleanInvalids"
+					}
+				}
+			],
 			"serverActions": [
+				{
+					"action": "ArrangeData",
+					"args": {
+						"Data": "ToObject(GetProductsWithOrWithoutProductCategories.List)"
+					}
+				},
 				{
 					"action": "ArrangeData",
 					"args": {
@@ -7556,22 +7385,20 @@
 				}
 			],
 			"notes": [
-				"Why use columns and not let Data Grid auto generate them?",
-				"Using columns will allow you to have a much more fine control over the columns behavior. As an example, consider that a project has the following requirements:",
-				"Day in which the stock information was updated",
-				"To check how these requirements were implemented, open this module in Service Studio and check how the grid was built in page ColumnsOverview."
+				"When the Data Grid is in edition mode, it's essential to obtain the lines that were changed by the user.",
+				"Delete one cell in the colume Name to invalidate that row. Edit values in other columns and rows and then click Save changes. Toggle the Clean invalid cells switch and check the differences."
 			]
 		},
 		{
-			"name": "ColumnFormula",
+			"name": "SaveGridView",
 			"flow": "Sample",
 			"blocks": [
 				{
 					"block": "Grid",
-					"instance": "GridClientSide",
+					"instance": "Grid_Auto",
 					"args": {
-						"Data": "FetchData.Data",
-						"IsDataFetched": "FetchData.IsDataFetched",
+						"IsDataFetched": "DataServerSide.IsDataFetched",
+						"Data": "DataServerSide.Data",
 						"OptionalConfigs": "{ AllowColumnEdit: True }"
 					}
 				},
@@ -7624,28 +7451,37 @@
 					"block": "MenuItem_Column_Unfreeze",
 					"inside": "ContextMenu.MenuItems",
 					"args": {}
-				},
+				}
+			],
+			"clientActions": [
 				{
-					"block": "CurrencyColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
+					"action": "SetViewLayout",
 					"args": {
-						"Mandatory": "{ IsMandatory: True }",
-						"Header": "\"Price\"",
-						"CurrencyOptionalConfigs": "{ Symbol: \"€\" }",
-						"Binding": "\"Sample_Product.Price\""
+						"GridWidgetId": "Grid_Auto.Id",
+						"Config": "UserALayout"
 					}
 				},
 				{
-					"block": "CalculatedColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
+					"action": "SetViewLayout",
 					"args": {
-						"Formula": "{ Function: Entities.NumericFunction.Mult, Values: [ \"Sample_Product.Price\", \"0.23\" ] }",
-						"Header": "\"VAT\""
+						"GridWidgetId": "Grid_Auto.Id",
+						"Config": "UserBLayout"
+					}
+				},
+				{
+					"action": "GetViewLayout",
+					"args": {
+						"GridWidgetId": "Grid_Auto.Id"
 					}
 				}
 			],
-			"clientActions": [],
 			"serverActions": [
+				{
+					"action": "ArrangeData",
+					"args": {
+						"Data": "ToObject(GetProductsWithOrWithoutProductCategories.List)"
+					}
+				},
 				{
 					"action": "ArrangeData",
 					"args": {
@@ -7654,23 +7490,28 @@
 				}
 			],
 			"notes": [
-				"In this example, our goal is to add a calculated column to a data grid that displays the product price including VAT, in euros. This column displays the multiplication of another grid column (Price) and a numeric value that represents the standard VAT rate (0.23). The content of this new column is updated whenever the Price column is edited.",
-				"You can view this example implemented in the grid below. The column VAT represents the multiplication of the column Price times 0.23."
+				"Allow end-users to change the Grid visualization and save it as a preferred template."
 			]
 		},
 		{
-			"name": "ServerSideSync",
+			"name": "SearchingData",
 			"flow": "Sample",
 			"blocks": [
 				{
-					"block": "Grid",
-					"instance": "Grid",
+					"block": "SearchData",
 					"args": {
-						"OptionalConfigs": "{ AllowColumnEdit: True, KeyBinding: \"Sample_Product.Id\", RowsPerPage: 15 }",
-						"HasGroupPanel": "True",
-						"IsDataFetched": "FetchData.IsDataFetched",
-						"Data": "FetchData.Data",
-						"ServerSidePagination": "False"
+						"PromptMessage": "\"Search data in Grid\"",
+						"HighlightResults": "False",
+						"GridWidgetId": "GridClientSide.Id"
+					}
+				},
+				{
+					"block": "Grid",
+					"instance": "GridClientSide",
+					"args": {
+						"OptionalConfigs": "{  }",
+						"Data": "DataServerSide.Data",
+						"IsDataFetched": "DataServerSide.IsDataFetched"
 					}
 				},
 				{
@@ -7724,140 +7565,75 @@
 					"args": {}
 				},
 				{
-					"block": "NumberColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
+					"block": "Grid",
+					"instance": "GridServerSide2",
 					"args": {
-						"Header": "\"Product ID\"",
-						"ColumnOptionalConfigs": "{ AllowEdit: False, AllowReorder: False, AllowSort: False, Visible: False }",
-						"Binding": "\"Sample_Product.Id\"",
-						"NumberOptionalConfigs": "{ DecimalPlaces: 0 }"
+						"OptionalConfigs": "{  }",
+						"Data": "DataServerSide.Data",
+						"IsDataFetched": "DataServerSide.IsDataFetched"
 					}
 				},
 				{
-					"block": "TextColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Header": "\"Product Name\"",
-						"Binding": "\"Sample_Product.Name\"",
-						"ColumnOptionalConfigs": "{ AllowReorder: False, Width: 200 }"
-					}
+					"block": "ContextMenu",
+					"inside": "Grid.ContextMenuPlaceholder",
+					"args": {}
 				},
 				{
-					"block": "DropdownColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.Category\"",
-						"Header": "\"Product category\"",
-						"DropdownOptionList": "DropdownValues.DropdownOptionList"
-					}
+					"block": "MenuItem_Copy",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
 				},
 				{
-					"block": "CurrencyColumn",
-					"instance": "PriceColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.Price\"",
-						"ColumnOptionalConfigs": "{ AllowResize: False }",
-						"Header": "\"Price\"",
-						"CurrencyOptionalConfigs": "{ Symbol: \"€\" }"
-					}
+					"block": "MenuItem_Copy_WithHeaders",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
 				},
 				{
-					"block": "NumberColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"ColumnOptionalConfigs": "{ AllowSort: False }",
-						"Header": "\"In stock\"",
-						"Binding": "\"Sample_Product.Stock\""
-					}
+					"block": "MenuItem_Separator",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
 				},
 				{
-					"block": "CheckboxColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Binding": "\"Sample_Product.IsFavourite\"",
-						"Header": "\"Is favorite?\""
-					}
+					"block": "MenuItem_Export",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
 				},
 				{
-					"block": "DateTimeColumn",
-					"inside": "Grid.GridColumnsPlaceholder",
-					"args": {
-						"Header": "\"CreatedOn\"",
-						"Binding": "\"Sample_Product.CreatedOn\""
-					}
+					"block": "MenuItem_Export_ToCSV",
+					"inside": "MenuItem_Export.SubMenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Export_ToExcel",
+					"inside": "MenuItem_Export.SubMenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Separator",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Column_Freeze",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
+				},
+				{
+					"block": "MenuItem_Column_Unfreeze",
+					"inside": "ContextMenu.MenuItems",
+					"args": {}
 				}
 			],
-			"clientActions": [
-				{
-					"action": "AddNewRows",
-					"args": {
-						"GridWidgetId": "Grid.Id"
-					}
-				},
-				{
-					"action": "UpdateStartingRowHeader",
-					"args": {
-						"StartIndex": "NewStartIndex + 1",
-						"GridWidgetId": "Grid.Id"
-					}
-				},
-				{
-					"action": "SetValidationStatus",
-					"args": {
-						"RowNumber": "RowNumber",
-						"IsValid": "True",
-						"ColumnWidgetId": "PriceColumn.Id",
-						"GridWidgetId": "Grid.Id"
-					}
-				},
-				{
-					"action": "GetChangedLines",
-					"args": {
-						"GridWidgetId": "Grid.Id"
-					}
-				},
-				{
-					"action": "SetValidationStatusByKey",
-					"args": {
-						"ColumnWidgetId": "PriceColumn.Id",
-						"IsValid": "False",
-						"RuntimeErrorMessage": "SaveNewProduct.ErrorMessage",
-						"Key": "JSONDeserializeSample_Product.Data.Current.Id",
-						"GridWidgetId": "Grid.Id"
-					}
-				},
-				{
-					"action": "UpdateAddedRowKey",
-					"args": {
-						"NewKey": "NewId",
-						"CurrentRowId": "JSONDeserializeSample_Product.Data.Current.Id",
-						"GridWidgetId": "Grid.Id"
-					}
-				},
-				{
-					"action": "MarkChangesAsSaved",
-					"args": {
-						"GridWidgetId": "Grid.Id"
-					}
-				}
-			],
+			"clientActions": [],
 			"serverActions": [
 				{
 					"action": "ArrangeData",
 					"args": {
-						"Data": "ToObject(Sample_Products)"
+						"Data": "ToObject(GetProducts.List)"
 					}
 				}
 			],
-			"notes": [
-				"Call ClientAPI to set the first row number in grid",
-				"Current changes will be lost. Are you sure?",
-				"Use cases where you need to validate data that arrives at the server are often. For example, you have an app where users can edit a spreadsheet, and your app checks the values in the UI. Let's say that the price of an item cannot be higher than 10. However, a third-party can have access to the data on its way to the server and modify the data. Or, the validation in the UI may fail because of a glitch. Without the server-side validation, the database could, if data is tempered with, save values that are not allowed for an item (\"10000\"). The server-side validation is even more important when client-side logic can access and modify sensitive information, such as permission settings or user data.",
-				"To perform server-side validations you need to set row identifiers. To set row identifiers, use the Grid block KeyBinding property following the “Entity.Attribute” pattern (for example, “Product.Id”). If your grid has a column displaying the KeyBinding field, ensure that the column isn't editable to prevent unwanted changes.\n\nSet the column where validations will be done as editable. To do that, set the AllowEdit property as True.",
-				"On the column OnCellValueChange event, if the cell value is different from the expected, you can use the SetValidationStatusByKey action. This allows you to perform server-side validations after users edit cells.",
-				"If your grid has a column displaying the KeyBinding field, please guarantee that the column is not editable to ensure consistency."
-			]
+			"notes": []
 		},
 		{
 			"name": "ServerPagination",
@@ -8093,25 +7869,27 @@
 				}
 			],
 			"notes": [
-				"Call ClientAPI to set the first row number in grid",
 				"The SetColumnFilterOptions Client Action requires\n that the \"Options\" parameter receive a list of the \nformatted values for Number, Price, Date and \nDateTime columns.",
 				"To filter the correct values from the database, \nwe need to convert the formatted values to the\noriginal ones.\n\nExample: \"$99.90\" will be converted to \"99.9\".",
 				"Current changes will be lost. Are you sure?",
 				"Server-side pagination is helpful when displaying large datasets on a Data grid. It fetches data subsets when needed instead of having all data in memory (which can lead to long loading times).",
-				"While using server-side pagination, there are features that are not available by default:\n- Filter By Value\n- Default Grid block pagination\n- Export Excel or CSV\n- Group Panel"
+				"Learn more about server-side pagination limitations here.",
+				"Create a DataAction and add 2 AdvancedSQL queries (or an Aggregate and an AdvancedSQL query) to get the first subset of data and the number of total records."
 			]
 		},
 		{
-			"name": "EndUserMessages",
+			"name": "ServerSideSync",
 			"flow": "Sample",
 			"blocks": [
 				{
 					"block": "Grid",
-					"instance": "GridClientSide",
+					"instance": "Grid",
 					"args": {
-						"IsDataFetched": "DataServerSide.IsDataFetched",
-						"Data": "DataServerSide.Data",
-						"OptionalConfigs": "{  }"
+						"OptionalConfigs": "{ AllowColumnEdit: True, KeyBinding: \"Sample_Product.Id\", RowsPerPage: 15 }",
+						"HasGroupPanel": "True",
+						"IsDataFetched": "FetchData.IsDataFetched",
+						"Data": "FetchData.Data",
+						"ServerSidePagination": "False"
 					}
 				},
 				{
@@ -8163,24 +7941,141 @@
 					"block": "MenuItem_Column_Unfreeze",
 					"inside": "ContextMenu.MenuItems",
 					"args": {}
+				},
+				{
+					"block": "NumberColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Header": "\"Product ID\"",
+						"ColumnOptionalConfigs": "{ AllowEdit: False, AllowReorder: False, AllowSort: False, Visible: False }",
+						"Binding": "\"Sample_Product.Id\"",
+						"NumberOptionalConfigs": "{ DecimalPlaces: 0 }"
+					}
+				},
+				{
+					"block": "TextColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Header": "\"Product Name\"",
+						"Binding": "\"Sample_Product.Name\"",
+						"ColumnOptionalConfigs": "{ AllowReorder: False, Width: 200 }"
+					}
+				},
+				{
+					"block": "DropdownColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Binding": "\"Sample_Product.Category\"",
+						"Header": "\"Product category\"",
+						"DropdownOptionList": "DropdownValues.DropdownOptionList"
+					}
+				},
+				{
+					"block": "CurrencyColumn",
+					"instance": "PriceColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Binding": "\"Sample_Product.Price\"",
+						"ColumnOptionalConfigs": "{ AllowResize: False }",
+						"Header": "\"Price\"",
+						"CurrencyOptionalConfigs": "{ Symbol: \"€\" }"
+					}
+				},
+				{
+					"block": "NumberColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"ColumnOptionalConfigs": "{ AllowSort: False }",
+						"Header": "\"In stock\"",
+						"Binding": "\"Sample_Product.Stock\""
+					}
+				},
+				{
+					"block": "CheckboxColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Binding": "\"Sample_Product.IsFavourite\"",
+						"Header": "\"Is favorite?\""
+					}
+				},
+				{
+					"block": "DateTimeColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Header": "\"CreatedOn\"",
+						"Binding": "\"Sample_Product.CreatedOn\""
+					}
 				}
 			],
-			"clientActions": [],
+			"clientActions": [
+				{
+					"action": "AddNewRows",
+					"args": {
+						"GridWidgetId": "Grid.Id"
+					}
+				},
+				{
+					"action": "UpdateStartingRowHeader",
+					"args": {
+						"StartIndex": "NewStartIndex + 1",
+						"GridWidgetId": "Grid.Id"
+					}
+				},
+				{
+					"action": "SetValidationStatus",
+					"args": {
+						"RowNumber": "RowNumber",
+						"IsValid": "True",
+						"ColumnWidgetId": "PriceColumn.Id",
+						"GridWidgetId": "Grid.Id"
+					}
+				},
+				{
+					"action": "GetChangedLines",
+					"args": {
+						"GridWidgetId": "Grid.Id"
+					}
+				},
+				{
+					"action": "SetValidationStatusByKey",
+					"args": {
+						"ColumnWidgetId": "PriceColumn.Id",
+						"IsValid": "False",
+						"RuntimeErrorMessage": "SaveNewProduct.ErrorMessage",
+						"Key": "JSONDeserializeSample_Product.Data.Current.Id",
+						"GridWidgetId": "Grid.Id"
+					}
+				},
+				{
+					"action": "UpdateAddedRowKey",
+					"args": {
+						"NewKey": "NewId",
+						"CurrentRowId": "JSONDeserializeSample_Product.Data.Current.Id",
+						"GridWidgetId": "Grid.Id"
+					}
+				},
+				{
+					"action": "MarkChangesAsSaved",
+					"args": {
+						"GridWidgetId": "Grid.Id"
+					}
+				}
+			],
 			"serverActions": [
 				{
 					"action": "ArrangeData",
 					"args": {
-						"Data": "ToObject(GetProducts.List)"
+						"Data": "ToObject(Sample_Products)"
 					}
 				}
 			],
 			"notes": [
-				"When you add the Grid block to your page, you'll see 2 placeholders containing the default loading and empty results messages:",
-				"The first placeholder, containing the message:",
-				"Will be displayed when the input parameter",
-				"The second placeholder, containing the message:",
-				"You can change the messages displayed, as well as the format, to better be understood by the end-user of your the application.",
-				"Using the data grid below, search for \"OutSystems\" and you will see the first message while loading the data and the second one when no data is returned from the data source."
+				"Current changes will be lost. Are you sure?",
+				"Use cases where you need to validate data that arrives at the server are often. For example, you have an app where users can edit a spreadsheet, and your app checks the values in the UI. Let's say that the price of an item cannot be higher than 10. However, a third-party can have access to the data on its way to the server and modify the data. Or, the validation in the UI may fail because of a glitch. Without the server-side validation, the database could, if data is tempered with, save values that are not allowed for an item (\"10000\"). The server-side validation is even more important when client-side logic can access and modify sensitive information, such as permission settings or user data.",
+				"To perform server-side validations you need to set row identifiers. To set row identifiers, use the Grid block KeyBinding property following the “Entity.Attribute” pattern (for example, “Product.Id”). If your grid has a column displaying the KeyBinding field, ensure that the column isn't editable to prevent unwanted changes.\n\nSet the column where validations will be done as editable. To do that, set the AllowEdit property as True.",
+				"On the column OnCellValueChange event, if the cell value is different from the expected, you can use the SetValidationStatusByKey action. This allows you to perform server-side validations after users edit cells.",
+				"If your grid has a column displaying the KeyBinding field, please guarantee that the column is not editable to ensure consistency.",
+				"After saving changes to allow users to edit cells again, you need to update the added rows identifiers. This way you ensure the data consistency.\n\nAfter committing changes to the database, use the UpdateAddedLineKey action for each one of the new lines. This action substitutes the temporary identifier attributed by the data grid (descending negative number) with the new identifier defined on the server-side."
 			]
 		},
 		{
@@ -8334,25 +8229,22 @@
 				}
 			],
 			"notes": [
-				"To display all active filters on the grid, drag and drop the",
 				"In this scenario, we want to update the filter tags displayed on top of the grid every time the active filters change.",
-				"To achieve that, we need to create a local variable to store the list of active filters. On the event handler, the local variable must be set as the active filters parameter that the event receives.\nT",
-				"Users can also remove Grid filters using the Tags on top of the grid. To make them clickable, encapsulate the Tag elements inside of a Link. On the Link OnClick event, use the",
 				"You can filter column values in the following sample and see the selected filters on top of the grid. You can also remove filters using the active filter tags."
 			]
 		},
 		{
-			"name": "CustomHeaderTooltip",
+			"name": "Validation",
 			"flow": "Sample",
 			"blocks": [
 				{
 					"block": "Grid",
 					"instance": "Grid",
 					"args": {
-						"IsDataFetched": "FetchData.IsDataFetched",
+						"OptionalConfigs": "{ AllowColumnEdit: True, RowsPerPage: 15 }",
 						"Data": "FetchData.Data",
 						"HasGroupPanel": "True",
-						"OptionalConfigs": "{ AllowColumnEdit: allowEdit, RowsPerPage: 15 }"
+						"IsDataFetched": "FetchData.IsDataFetched"
 					}
 				},
 				{
@@ -8407,59 +8299,102 @@
 				},
 				{
 					"block": "TextColumn",
+					"instance": "ProductName",
 					"inside": "Grid.GridColumnsPlaceholder",
 					"args": {
-						"ColumnOptionalConfigs": "{ AllowReorder: False, Width: 200, HeaderTooltip: CustomHeaderTooltip.Id }",
-						"Binding": "\"Sample_Product.Name\"",
-						"Header": "\"Product Name\""
+						"Header": "\"Product Name\"",
+						"Binding": "\"Sample_Product.Name\""
 					}
 				},
 				{
 					"block": "DropdownColumn",
 					"inside": "Grid.GridColumnsPlaceholder",
 					"args": {
-						"Header": "\"Product category\"",
+						"ColumnOptionalConfigs": "{ Width: 200 }",
+						"DropdownOptionList": "DropdownValues.DropdownOptionList",
 						"Binding": "\"Sample_Product.Category\"",
-						"DropdownOptionList": "DropdownValues.DropdownOptionList"
+						"Header": "\"Product category\""
 					}
 				},
 				{
 					"block": "CurrencyColumn",
+					"instance": "Price",
 					"inside": "Grid.GridColumnsPlaceholder",
 					"args": {
-						"Binding": "\"Sample_Product.Price\"",
-						"CurrencyOptionalConfigs": "{ Symbol: \"€\" }",
-						"ColumnOptionalConfigs": "{ AllowResize: False }",
-						"Header": "\"Price\""
+						"Header": "\"Price\"",
+						"ColumnOptionalConfigs": "{ AllowEdit: True, Width: 200 }",
+						"Binding": "\"Sample_Product.Price\""
 					}
 				},
 				{
 					"block": "NumberColumn",
+					"instance": "Stock",
 					"inside": "Grid.GridColumnsPlaceholder",
 					"args": {
-						"Header": "\"In stock\"",
 						"Binding": "\"Sample_Product.Stock\"",
-						"ColumnOptionalConfigs": "{ AllowSort: False }"
+						"Header": "\"Stock\""
 					}
 				},
 				{
 					"block": "DateColumn",
+					"instance": "Date",
 					"inside": "Grid.GridColumnsPlaceholder",
 					"args": {
-						"Header": "\"Stock update\"",
-						"Binding": "\"CustomDate\""
+						"Binding": "\"Sample_Product.CreatedOn\"",
+						"Header": "\"Date\""
 					}
 				},
 				{
 					"block": "CheckboxColumn",
 					"inside": "Grid.GridColumnsPlaceholder",
 					"args": {
-						"Header": "\"Is favorite?\"",
+						"ColumnOptionalConfigs": "{  }",
+						"Header": "\"Is Favorite?\"",
 						"Binding": "\"Sample_Product.IsFavourite\""
 					}
 				}
 			],
-			"clientActions": [],
+			"clientActions": [
+				{
+					"action": "SetValidationStatus",
+					"args": {
+						"GridWidgetId": "GridWidgetId",
+						"IsValid": "IsValid",
+						"ColumnWidgetId": "ColumnWidgetId",
+						"RowNumber": "RowNumber"
+					}
+				},
+				{
+					"action": "SetValidationStatus",
+					"args": {
+						"GridWidgetId": "GridWidgetId",
+						"IsValid": "IsValid",
+						"RuntimeErrorMessage": "\"Laptops are not available\"",
+						"RowNumber": "RowNumber",
+						"ColumnWidgetId": "ColumnWidgetId"
+					}
+				},
+				{
+					"action": "SetValidationStatus",
+					"args": {
+						"ColumnWidgetId": "ColumnWidgetId",
+						"GridWidgetId": "GridWidgetId",
+						"RowNumber": "RowNumber",
+						"IsValid": "IsValid",
+						"RuntimeErrorMessage": "ErrorMessage"
+					}
+				},
+				{
+					"action": "SetValidationStatus",
+					"args": {
+						"ColumnWidgetId": "ColumnWidgetId",
+						"RowNumber": "RowNumber",
+						"RuntimeErrorMessage": "ErrorMessage",
+						"GridWidgetId": "GridWidgetId",
+						"IsValid": "IsValid"
+					}
+				}
+			],
 			"serverActions": [
 				{
 					"action": "ArrangeData",
@@ -8469,20 +8404,22 @@
 				}
 			],
 			"notes": [
-				"We have a Data Grid displaying information about products. When users hover on the header of the Product Name column, we want to display an icon."
+				"Imagine a scenario in which, after editing a cell in the stock column, there should be a validation to ensure the value is positive. You can add an event on the Stock column - “OnCellValueChange” - that executes anything inside it associated with this event. And since this is a number column, the handler ends up being “NumberColumnOnCellValueChange”.",
+				"You can also implement other actions besides the validation. For instance, the OnCellValueChange event handler executes validations every time you edit a cell from a column with a handler."
 			]
 		},
 		{
-			"name": "SaveGridView",
+			"name": "WhyColumns",
 			"flow": "Sample",
 			"blocks": [
 				{
 					"block": "Grid",
-					"instance": "Grid_Auto",
+					"instance": "Grid",
 					"args": {
-						"IsDataFetched": "DataServerSide.IsDataFetched",
-						"Data": "DataServerSide.Data",
-						"OptionalConfigs": "{ AllowColumnEdit: True }"
+						"IsDataFetched": "FetchData.IsDataFetched",
+						"Data": "FetchData.Data",
+						"OptionalConfigs": "{ AllowColumnEdit: allowEdit, RowsPerPage: 15 }",
+						"HasGroupPanel": "True"
 					}
 				},
 				{
@@ -8534,37 +8471,73 @@
 					"block": "MenuItem_Column_Unfreeze",
 					"inside": "ContextMenu.MenuItems",
 					"args": {}
-				}
-			],
-			"clientActions": [
+				},
 				{
-					"action": "SetViewLayout",
+					"block": "NumberColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
 					"args": {
-						"GridWidgetId": "Grid_Auto.Id",
-						"Config": "UserALayout"
+						"Header": "\"Product ID\"",
+						"NumberOptionalConfigs": "{ DecimalPlaces: 0 }",
+						"Binding": "\"Sample_Product.Id\"",
+						"ColumnOptionalConfigs": "{ AllowEdit: False, AllowReorder: False, AllowSort: False, Visible: False }"
 					}
 				},
 				{
-					"action": "SetViewLayout",
+					"block": "TextColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
 					"args": {
-						"GridWidgetId": "Grid_Auto.Id",
-						"Config": "UserBLayout"
+						"Binding": "\"Sample_Product.Name\"",
+						"Header": "\"Product Name\"",
+						"ColumnOptionalConfigs": "{ AllowReorder: False, Width: 200 }"
 					}
 				},
 				{
-					"action": "GetViewLayout",
+					"block": "DropdownColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
 					"args": {
-						"GridWidgetId": "Grid_Auto.Id"
+						"DropdownOptionList": "DropdownValues.DropdownOptionList",
+						"Header": "\"Product category\"",
+						"Binding": "\"Sample_Product.Category\""
+					}
+				},
+				{
+					"block": "CurrencyColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"CurrencyOptionalConfigs": "{ Symbol: \"€\" }",
+						"Header": "\"Price\"",
+						"Binding": "\"Sample_Product.Price\"",
+						"ColumnOptionalConfigs": "{ AllowResize: False }"
+					}
+				},
+				{
+					"block": "NumberColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Binding": "\"Sample_Product.Stock\"",
+						"Header": "\"In stock\"",
+						"ColumnOptionalConfigs": "{ AllowSort: False }"
+					}
+				},
+				{
+					"block": "DateColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Binding": "\"CustomDate\"",
+						"Header": "\"Stock update\""
+					}
+				},
+				{
+					"block": "CheckboxColumn",
+					"inside": "Grid.GridColumnsPlaceholder",
+					"args": {
+						"Header": "\"Is favorite?\"",
+						"Binding": "\"Sample_Product.IsFavourite\""
 					}
 				}
 			],
+			"clientActions": [],
 			"serverActions": [
-				{
-					"action": "ArrangeData",
-					"args": {
-						"Data": "ToObject(GetProductsWithOrWithoutProductCategories.List)"
-					}
-				},
 				{
 					"action": "ArrangeData",
 					"args": {
@@ -8573,15 +8546,12 @@
 				}
 			],
 			"notes": [
-				"Allow end-users to change the Grid visualization and save it as a preferred template.",
-				"To save a preferred view, use the GetViewLayout action. The returned action can then be saved on the database. Keep in mind that we only expose the API, you should then create the logic to save and load the template. To do so, save it on the app database, and then use the"
+				"Why use columns and not let Data Grid auto generate them?",
+				"To check how these requirements were implemented, open this module in Service Studio and check how the grid was built in page ColumnsOverview."
 			]
 		}
 	],
 	"typeNotes": {
-		"List<ActiveFilters>": "inferred from the OnFiltersChange event parameter name and the ActiveFilters structure",
-		"List<ActiveSorts>": "inferred from the OnSortChange event parameter name and the ActiveSorts structure",
-		"List<Integer>": "verified in the Model API code of SetRowAsSelected",
 		"List<NumberAggregateConditionalFormat>": "verified in the Model API code of SetNumberAggregateConditionalFormatting",
 		"Object": "the Model API prints NOT_IMPLEMENTED for it; named Object because ArrangeData.Data takes it (\"use ToObject()\") and the JavaScript handles (grid object, callback) are opaque"
 	}
