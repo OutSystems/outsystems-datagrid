@@ -20,7 +20,7 @@ Hand-written descriptions of this go stale. Constraints:
 -   There are no unit tests in this repository, so a mismatch between documentation and code is caught by nothing today.
 -   `package-lock.json` is not committed, so the TypeScript patch version can differ between machines.
 
-The JavaScript API is only half of the surface. An OutSystems app uses the Data Grid mainly through the low-code elements of the OutSystemsDataGrid module: the Grid and column blocks with their parameters, placeholders and events, and the public client and server actions (`ArrangeData`). Agents that only see the JavaScript API write JavaScript nodes for things a block parameter or client action already does. These elements live only in the module, not in `src/`: only Service Studio can read them (its MCP server exposes read tools), CI cannot.
+The JavaScript API is only half of the surface. An OutSystems app uses the Data Grid mainly through the low-code elements of the OutSystemsDataGrid module: the Grid and column blocks with their parameters, placeholders and events, the public client actions, and the `ArrangeData` server action. Agents that only see the JavaScript API write JavaScript nodes for things a block parameter or client action already does. These elements live only in the module, not in `src/`: only Service Studio can read them (its MCP server exposes read tools), CI cannot.
 
 ## Decision Drivers
 
@@ -49,9 +49,9 @@ The JavaScript API is only half of the surface. An OutSystems app uses the Data 
 
 For the low-code surface:
 
--   **Option 6: Parse the OML files in the repository**
+-   **Option 6: Parse the module's OML files**
     -   Pros: CI could regenerate the file.
-    -   Cons: OML is a proprietary binary format with no supported reader outside Service Studio; the files are several MB each and would have to be committed.
+    -   Cons: OML is a proprietary binary format with no supported reader outside Service Studio; the files are several MB each and would have to be committed (none is in the repository today).
 -   **Option 7: Export from Service Studio, generate, commit the generated file, validate it offline (chosen)**
     -   Pros: reads the real model (types, defaults, placeholders, the JavaScript each action calls) through the supported read tools; the committed file is reviewable; the offline check catches a file that no longer matches the API file.
     -   Cons: only someone with the module open in Service Studio can regenerate it; CI cannot tell when the module changed.
@@ -70,7 +70,11 @@ Option 7, for the low-code surface:
 
 -   `scripts/export-lowcode-source.js` reads the module and the sample module through the Service Studio MCP server (read tools only; Service Studio asks the user to approve access) into a folder that is not committed. `scripts/generate-lowcode.js` turns it into `schemas/outsystems-data-grid.lowcode.json`: every public block (parameters with types, defaults and mandatory flags, placeholders, events), client action (with the `OutSystems.GridAPI` function it calls), server action, structure and enum, plus usage examples from the sample module.
 -   Only public elements are documented. Elements that are not public are left out even when the sample uses them.
--   Wrong descriptions in the module are corrected in the generated file through an override list in the generator, removed once the module is fixed.
+-   Type names come from the module's own Model API code: structure attributes from the structures export, and parameter types from the code of each block and action. A type key that resolves to two different names fails the run. Keys the Model API cannot name are mapped by hand in the generator (`TYPE_OVERRIDES`), with their evidence repeated in the file's `typeNotes`: today `Object` (printed as NOT_IMPLEMENTED) and `List<NumberAggregateConditionalFormat>`.
+-   Wrong event descriptions in the module are corrected in the generated file through an override list in the generator, removed once the module is fixed.
+-   A partial export is never used: the exporter writes only to a new or empty folder and fails when it could not read an element (other than an action of another module), and the generator refuses an export that lacks the code of a public block or action.
+-   As for the other generators, generation fails if an internal tool host appears in the output; `lowcode:validate` checks it too, because module descriptions and sample texts are free text.
+-   The two scripts are shared with the OutSystems Charts and Maps repositories: only a "Product settings" block at the top of each differs.
 -   `npm run lowcode:validate` checks the file offline: every type resolves to a built-in type or a public structure or enum, every `jsApi` function exists in `outsystems-data-grid.api.json`, and every example uses documented elements and parameters. `npm run build:lowcode` runs the build plus this check; the default `npm run build` does not run it, so CI is unchanged.
 -   The skill and `llms.txt` are low-code first: blocks, parameters, optional configs, additional blocks and client actions before the JavaScript API, which is presented as the way to extend what they do not offer.
 -   OML files and the exported folder are not committed.
@@ -84,10 +88,17 @@ Option 7, for the low-code surface:
 -   The skill's effect on agent answers is unmeasured until its `effectiveness.yml` has been run.
 -   The low-code file is only as current as the last export. After changing a public block, parameter, placeholder or action in the module, export and regenerate it; nothing fails when this is forgotten, except `lowcode:validate` when the change breaks a reference.
 -   Exporting is slow (the MCP server answers in about 30 s per element; the module and the sample take tens of minutes) and needs Service Studio and an approval.
--   The low-code file is large (about 200 KB). It is meant to be looked up, not loaded whole.
+-   The file records the module version it was read from (`module.moduleVersion`), which can lag the library version in `package.json` (the module is bumped at release).
+-   CI runs neither the export nor `lowcode:validate`, so renaming or removing a public `OutSystems.GridAPI` function can break the file's `jsApi` entries without failing CI. Run `npm run build:lowcode` when changing one.
+-   A change to the shared scripts has to be copied to the Charts and Maps repositories.
+-   The low-code file is large (about 250 KB). It is meant to be looked up, not loaded whole.
 
 ## Links
 
 -   ADR-0008: Shape of the Wijmo Upgrade Automation (the upgrade skill the build change touches)
 -   `scripts/export-lowcode-source.js`, `scripts/generate-lowcode.js`
 -   Sample module: https://outsystemsui.outsystems.com/OutSystemsDataGridSample/
+
+## Date
+
+2026-12-09 (low-code surface added 2026-12-10)
