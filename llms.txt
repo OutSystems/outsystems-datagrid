@@ -4,6 +4,7 @@
 
 Key facts for agents:
 
+- **Low-code first.** In an OutSystems app, use the Data Grid's blocks, parameters, placeholders and client/server actions. Use the JavaScript API (`OutSystems.GridAPI.*`) only to extend behaviour they do not offer. Every public client action wraps one API function, so the two are consistent.
 - Three layers: `src/OSFramework` (provider-agnostic contracts), `src/OutSystems/GridAPI` (public API), `src/Providers/DataGrid/Wijmo` (Wijmo implementation).
 - Use `OutSystems.GridAPI.*`. The `GridAPI.*` namespaces without the `OutSystems` prefix only forward to it and log a deprecation warning.
 - Inputs such as grid, column and filter configs are JSON strings. Most feature calls return a JSON response string with `isSuccess`, `message` and `code`; `GridManager.CreateGrid` and `GetGridById` throw instead.
@@ -11,9 +12,15 @@ Key facts for agents:
 - Supported events: grid (Initialized, OnCellClick, OnColumnPickerChange, OnFiltersChange, OnSortChange, OnDataChange, SearchEnded), column (ActionClick, ImageClick, OnCellValueChange, OnColumnReorder), context menu (Opening, Toggle).
 - Do not edit `src/@types/wijmo-*` (vendored) or `extension/DataGridUtils/Templates/NET/` (generated).
 
-## Using the library
+## Low-code (use first)
 
-- [Consumer skill](https://github.com/OutSystems/outsystems-datagrid/blob/dev/.claude/skills/using-outsystems-data-grid/SKILL.md): public API, grid and column lifecycle, column configs, events, common mistakes, with the source file for each.
+- [Consumer skill](https://github.com/OutSystems/outsystems-datagrid/blob/dev/.claude/skills/using-outsystems-data-grid/SKILL.md): order of preference, how to build a grid with blocks and actions, a table of the sample screens, and the JavaScript API for what low-code does not cover.
+- [Low-code surface](https://github.com/OutSystems/outsystems-datagrid/blob/dev/schemas/outsystems-data-grid.lowcode.json): every public block (parameters with types, defaults and mandatory flags, placeholders, events), client action (with the `OutSystems.GridAPI` function it wraps), server action (`ArrangeData`), structure and enum, plus usage examples taken from the sample module. Look elements up here before using them.
+- [Living documentation and sample module](https://outsystemsui.outsystems.com/OutSystemsDataGridSample/): the `OutSystemsDataGridSample` module, one screen per task (save changes, add and remove rows, dependent dropdowns, server pagination, conditional formatting, context menu, ...). Use it as the practical example of how the Data Grid is used.
+
+## JavaScript API (extend what low-code does not offer)
+
+- [Consumer skill, JavaScript sections](https://github.com/OutSystems/outsystems-datagrid/blob/dev/.claude/skills/using-outsystems-data-grid/SKILL.md): public API, grid and column lifecycle, column configs, events, common mistakes, with the source file for each.
 - [API metadata](https://github.com/OutSystems/outsystems-datagrid/blob/dev/schemas/outsystems-data-grid.api.json): generated list of every public function with parameter types, and all enums with values (column types, events, error codes).
 - [Config JSON Schema](https://github.com/OutSystems/outsystems-datagrid/blob/dev/schemas/outsystems-data-grid.config.schema.json): generated types of the JSON passed to `CreateGrid`, `CreateColumn` and its editor config (all keys optional).
 - [Public API sources](https://github.com/OutSystems/outsystems-datagrid/tree/dev/src/OutSystems/GridAPI): one file per feature area.
@@ -34,5 +41,4 @@ Key facts for agents:
 ## External references
 
 - [OutSystems Data Grid on Forge (O11)](https://www.outsystems.com/forge/component-overview/9764/outsystems-data-grid-o11)
-- [Living documentation](https://outsystemsui.outsystems.com/OutSystemsDataGridSample/)
 - [Wijmo FlexGrid API](https://developer.mescius.com/wijmo/api/classes/Wijmo_Grid.Flexgrid.html): the provider the grid wraps; check the pinned build first.

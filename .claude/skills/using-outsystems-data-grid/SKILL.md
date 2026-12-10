@@ -1,12 +1,16 @@
 ---
 name: using-outsystems-data-grid
 description: >-
-  Explains how to use and extend the OutSystems Data Grid from the outside: the
-  public OutSystems.GridAPI surface, grid and column lifecycle, column types and
-  their JSON configs, events, response and error handling, and where each piece
-  lives in src/. Use when asked how to create or configure a grid, add columns,
-  set or save data, subscribe to grid or column events, filter, sort, paginate,
-  export, or find where to add a column type or feature.
+  Explains how to use and extend the OutSystems Data Grid. Low-code first: the
+  Grid and column blocks, their parameters, placeholders and events, the public
+  client and server actions (ArrangeData), with the sample module as worked
+  examples. Then the JavaScript API (OutSystems.GridAPI), grid and column
+  lifecycle, column JSON configs, response and error handling, and where each
+  piece lives in src/, for behaviour the low-code elements do not offer. Use
+  when asked how to create or configure a grid in an OutSystems app, add
+  columns, set or save data, handle grid or column events, filter, sort,
+  paginate, export, call the Data Grid from a JavaScript node, or find where to
+  add a column type or feature.
 ---
 
 # Using OutSystems Data Grid
@@ -19,7 +23,8 @@ grid consumes. The Wijmo build is pinned in `package.json`; read it there.
 
 ## When to Use
 
-- Calling or explaining `OutSystems.GridAPI.*` (create a grid, columns, data, events).
+- Building or changing a grid in an OutSystems app: which block, parameter, placeholder, event or action to use.
+- Calling or explaining `OutSystems.GridAPI.*` (create a grid, columns, data, events) for behaviour the low-code elements do not offer.
 - Writing the JSON passed to `CreateGrid` or `CreateColumn`.
 - Finding the file that implements a public call.
 - Adding a column type or a grid feature.
@@ -29,6 +34,75 @@ grid consumes. The Wijmo build is pinned in `package.json`; read it there.
 - Upgrading Wijmo: use the `upgrade-wijmo-version` skill.
 - Wijmo FlexGrid internals: see the Wijmo API reference.
 - The OutSystems-side widget or module wiring (Service Studio): not in this repo.
+
+## Low-code first
+
+In an OutSystems app, build the grid with the library's own blocks, parameters,
+placeholders and actions. Use the JavaScript API only for behaviour they do not
+offer (next section). `schemas/outsystems-data-grid.lowcode.json` lists every
+**public** block, parameter, placeholder, event, client action, server action,
+structure and enum with types, defaults, mandatory flags and descriptions, plus
+usage examples from the sample module. Look an element up there before using it;
+do not rely on names from memory. Elements that are not in that file are not part
+of the documented surface: do not use them.
+
+### Order of preference
+
+1. **Parameters** of the `Grid` block and of the column blocks.
+2. **Optional configs**: the `OptionalConfigs` structure of the Grid, and on a column block `ColumnOptionalConfigs` plus the structure of its type (`TextOptionalConfigs`, `NumberOptionalConfigs`, ...). They are passed as structure literals, for example `{ AllowColumnEdit: True }`.
+3. **Additional blocks** dropped into a placeholder: columns, `ContextMenu` and its items, `SearchData`, and the event blocks.
+4. **Client actions** for what has to be read or changed at runtime.
+5. **JavaScript API** (`OutSystems.GridAPI.*` in a JavaScript node) only when 1 to 4 cannot do it.
+
+### Building a grid
+
+1. **Data.** A Data Action fetches the records and calls the server action `ArrangeData`; its `Data` input is the record list passed with `ToObject(...)` (in the samples, `ToObject(GetEmployees.List)`), and its output `DataJSON` is the JSON the grid consumes. The `Grid` block takes that in `Data` (mandatory) and the Data Action's `IsDataFetched` in `IsDataFetched` (mandatory). `GridHeight` (400), `HasGroupPanel` (True), `RowHeader` (row number) and `ServerSidePagination` (False) are optional, with the defaults shown.
+2. **Columns.** Drop column blocks into `Grid.GridColumnsPlaceholder`: Action, Calculated, Checkbox, Currency, Date, DateTime, Dropdown, Group, Image, Number, Text. `Binding` is `"{EntityName}.[FieldName]"` as a text expression (sample: `"Sample_Product.Name"`) and `Header` the title. The grid can generate columns by itself; define them to control header, type and behaviour (sample `WhyColumns`). `GroupColumn` nests columns in its `GroupedColumns` placeholder.
+3. **Per-column behaviour** goes in `ColumnOptionalConfigs` and the type's optional configs, and `Mandatory` takes `{ IsMandatory: True, ErrorMessage: "..." }`.
+4. **Context menu.** Put a `ContextMenu` block in `Grid.ContextMenuPlaceholder` and the `MenuItem_*` blocks in `ContextMenu.MenuItems`. `MenuItem_Export` and `MenuItem_CustomOption` hold nested items in `SubMenuItems`. A custom option takes `Label`, `MenuItemOptionalConfigs` (for example `{ Enabled: <expression> }`) and raises `ClickEvent`.
+5. **Events.** The `Grid` raises `OnInitialize`: use it before calling any client action that targets the grid. Column blocks raise `OnCellValueChange` and `OnColumnReorder`, and `ClickEvent` on Action and Image columns. `ContextMenu` raises `OnBeforeOpen` and `OnMenuToggle`. The blocks `OnCellClick`, `OnFiltersChange`, `OnSortChange` and `OnColumnPickerChange` go on the screen with `GridWidgetId` set to the grid instance's `Id` (sample: `Grid.Id`).
+6. **Runtime changes.** Client actions take `GridWidgetId` (the grid instance's `Id`) and, for column actions, `ColumnWidgetId` (the column instance's `Id`). Read the `Success` and `ErrorMessage` outputs where the action has them; the file lists each action's inputs and outputs.
+7. **Saving edits.** `GetChangedLines`, then your server action, then `MarkChangesAsSaved` (sample `SaveChanges`).
+
+### Worked examples: the sample module
+
+The `OutSystemsDataGridSample` module is the practical reference: each screen of
+its `Sample` flow is one task, built with the elements above and ordinary
+OutSystems logic. The file lists
+the blocks (with placeholder and arguments), actions and explanations of each
+screen under `examples`.
+
+| Screen | Shows |
+| --- | --- |
+| `SaveChanges` | Edit mode: `GetChangedLines`, save, `MarkChangesAsSaved` (optional `ForceCleanInvalids`) |
+| `AddRemoveRows` | `AddNewRows`, `RemoveSelectedRows`, then save |
+| `CustomDelete` | A custom context menu option that calls `RemoveSelectedRows` |
+| `Validation` | Custom cell validation with `SetValidationStatus` |
+| `DependentColumns` | `SetCellData` to set a cell from another cell |
+| `DependentDropdowns` | `DropdownColumn` with `DropdownOptionalConfigs: { ParentBinding: ... }` |
+| `GroupColumns` | `GroupColumn`, `GroupOptionalConfigs: { IsCollapsed, CollapseTo }` |
+| `ColumnFormula` | `CalculatedColumn` |
+| `ConditionalFormatting` | `*ConditionalFormatRules` in the type's optional configs, for example `NumberOptionalConfigs: { NumberConditionalFormatRules: ... }` |
+| `DynamicContextMenu` | `MenuItem_CustomOption` with `MenuItemOptionalConfigs: { Enabled: ... }` |
+| `FreezeColumnsOnInitialize` | `FreezeColumns` right after the grid is created |
+| `SearchingData` | Client-side search with `SearchData` |
+| `ServerPagination` | `ServerSidePagination`, `UpdateStartingRowHeader`, `SetColumnFilterOptions` |
+| `ServerSideSync` | Server-side save: `UpdateAddedRowKey`, `SetValidationStatusByKey`, `UpdateStartingRowHeader` |
+| `ShowActiveFilters` | The `OnFiltersChange` block and `ClearFilter` |
+| `SaveGridView` | `GetViewLayout` and `SetViewLayout` |
+| `EndUserMessages` | The `Loading_Placeholder` and `NoResults_Placeholder` placeholders |
+| `CustomHeaderTooltip` | `HeaderTooltip` in `ColumnOptionalConfigs` |
+| `WhyColumns` | Why to define columns instead of auto-generating them |
+| `API` | A playground that calls many client actions |
+
+## Extending with the JavaScript API
+
+Everything below is the JavaScript API. Reach for it only for behaviour the
+blocks, parameters and client actions above do not offer. Every public client
+action wraps exactly one function, named in its `jsApi` field in
+`schemas/outsystems-data-grid.lowcode.json`: for the same effect from a JavaScript
+node, call that function. Using the Wijmo FlexGrid directly, or overriding
+library methods, is outside the documented API.
 
 ## Core rules
 
@@ -141,6 +215,9 @@ Namespaces under `OutSystems.GridAPI` (full signatures in
 
 ## Common mistakes
 
+- Writing a JavaScript node for something a block, parameter or client action already does.
+- Using a block, action or parameter that is not in `schemas/outsystems-data-grid.lowcode.json`.
+- Passing a column's `Id` where the grid's `Id` is expected, or the other way round (`GridWidgetId` versus `ColumnWidgetId`).
 - Calling `GridAPI.*` instead of `OutSystems.GridAPI.*`.
 - Passing an object instead of a JSON string to `CreateGrid`, `CreateColumn` or `Filter.*`.
 - Expecting an exception from a failed feature call: read `isSuccess` and `code` instead.
@@ -151,8 +228,10 @@ Namespaces under `OutSystems.GridAPI` (full signatures in
 
 ## Machine-readable reference
 
+- `schemas/outsystems-data-grid.lowcode.json`: the low-code surface (public blocks, parameters, placeholders, events, client and server actions, structures, enums, usage examples) and, per client action, the JavaScript function it wraps. Generated from the OutSystemsDataGrid module in Service Studio by `npm run lowcode:export` and `npm run lowcode:generate`; `npm run lowcode:validate` (run by `npm run build:lowcode`, not by the default build) checks it against the API file below.
 - `schemas/outsystems-data-grid.api.json`: every public function with parameter types, all enums with values.
 - `schemas/outsystems-data-grid.config.schema.json`: the JSON input types and the config classes (all keys optional; the source does not mark required ones).
 
-Both are generated from the source by `npm run schemas:generate` and the build
-fails when they are stale.
+The API and config files above are generated from the source by `npm run schemas:generate`
+and the build fails when they are stale. The low-code file cannot be regenerated
+by CI (only Service Studio can read the module): `build:lowcode` only validates it, and the default build does not check it.
