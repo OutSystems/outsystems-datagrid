@@ -171,27 +171,31 @@ const exportSample = async (sampleName, dir, flowNames) => {
 	);
 	const screens = flows.flatMap((flow) => flow.Nodes);
 	const skipped = [];
+	// A sample flow can hold screens, blocks or both: read each node as a
+	// screen first and, when no screen has that name, as a block.
+	const read = async (name) => {
+		const input = { eSpaceName: sampleName, includeJson: 'Never', objectName: name };
+		try {
+			return await call('getScreen', { input });
+		} catch (error) {
+			if (!/not found/i.test(error.message)) {
+				throw error;
+			}
+			return call('getWebBlock', { input });
+		}
+	};
 	await runAll(
 		screens.map((screen) => async () => {
 			try {
-				write(
-					dir,
-					`sample/${screen.Name}.txt`,
-					await withRetries(screen.Name, () =>
-						call('getScreen', {
-							input: { eSpaceName: sampleName, includeJson: 'Never', objectName: screen.Name },
-						})
-					)
-				);
-			} catch {
-				// a block in a sample flow is not a screen; getScreen cannot read it
-				skipped.push(screen.Name);
+				write(dir, `sample/${screen.Name}.txt`, await withRetries(screen.Name, () => read(screen.Name)));
+			} catch (error) {
+				skipped.push(`${screen.Name} (${error.message.slice(0, 120)})`);
 			}
 		})
 	);
-	console.log(`Exported ${screens.length - skipped.length} sample screens`);
+	console.log(`Exported ${screens.length - skipped.length} sample screens and blocks`);
 	if (skipped.length > 0) {
-		console.log(`Skipped (not readable as screens): ${skipped.sort().join(', ')}`);
+		console.log(`Skipped:\n  ${skipped.sort().join('\n  ')}`);
 	}
 };
 
