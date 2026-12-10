@@ -195,7 +195,7 @@ const exportSample = async (sampleName, dir, flowNames) => {
 	);
 	console.log(`Exported ${screens.length - skipped.length} sample screens and blocks`);
 	if (skipped.length > 0) {
-		console.log(`Skipped:\n  ${skipped.sort().join('\n  ')}`);
+		console.log(`Skipped:\n  ${skipped.toSorted((a, b) => a.localeCompare(b)).join('\n  ')}`);
 	}
 };
 
