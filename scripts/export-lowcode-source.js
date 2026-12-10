@@ -170,9 +170,10 @@ const exportSample = async (sampleName, dir, flowNames) => {
 		flowNames.includes(flow.Name)
 	);
 	const screens = flows.flatMap((flow) => flow.Nodes);
+	const skipped = [];
 	await runAll(
-		screens.map(
-			(screen) => async () =>
+		screens.map((screen) => async () => {
+			try {
 				write(
 					dir,
 					`sample/${screen.Name}.txt`,
@@ -181,10 +182,17 @@ const exportSample = async (sampleName, dir, flowNames) => {
 							input: { eSpaceName: sampleName, includeJson: 'Never', objectName: screen.Name },
 						})
 					)
-				)
-		)
+				);
+			} catch {
+				// a block in a sample flow is not a screen; getScreen cannot read it
+				skipped.push(screen.Name);
+			}
+		})
 	);
-	console.log(`Exported ${screens.length} sample screens`);
+	console.log(`Exported ${screens.length - skipped.length} sample screens`);
+	if (skipped.length > 0) {
+		console.log(`Skipped (not readable as screens): ${skipped.sort().join(', ')}`);
+	}
 };
 
 const main = async () => {
