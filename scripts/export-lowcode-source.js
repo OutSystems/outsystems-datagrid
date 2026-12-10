@@ -4,7 +4,7 @@
  * module is changed). The output folder is the input of generate-lowcode.js
  * and is NOT meant to be committed: it holds private elements and ids.
  *
- *   node scripts/export-lowcode-source.js --out <dir> [--module OutSystemsDataGrid] [--sample OutSystemsDataGridSample]
+ *   node scripts/export-lowcode-source.js --out <new dir> [--module OutSystemsDataGrid] [--sample OutSystemsDataGridSample] [--sample-flows Sample,API]
  *
  * Requirements:
  *   - Service Studio open, with the module (and the sample, if requested) loaded
@@ -12,17 +12,36 @@
  *   - SERVICESTUDIO_MCP_TOKEN: a session token. Without it the script asks
  *     Service Studio for one, which makes Service Studio show an approval dialog.
  *   - SERVICESTUDIO_MCP_URL (optional): defaults to http://127.0.0.1:41820/mcp.
+ *   - --out must be a new or empty folder, so no file of an earlier export is
+ *     ever mixed into this one.
  *
- * Reading about 100 elements takes several minutes: the server answers slowly.
+ * The server answers slowly (about 30 s per element; 4 run in parallel): a
+ * module and its sample take tens of minutes. The run fails (exit code 1) when
+ * any element could not be read, after writing what it could.
  */
 const fs = require('node:fs');
 const path = require('node:path');
+
+// ---------------------------------------------------------------------------
+// Product settings: the only part that differs between the library repos
+// ---------------------------------------------------------------------------
+
+const CLIENT_NAME = 'outsystems-datagrid lowcode export';
+const DEFAULT_MODULE = 'OutSystemsDataGrid';
+const DEFAULT_SAMPLE_FLOWS = 'Sample,API';
+
+// ---------------------------------------------------------------------------
+// Shared: everything below this line is identical in outsystems-charts,
+// outsystems-datagrid and outsystems-maps. Change it in one repo and copy it
+// to the other two (CONTRIBUTING.md, "Low-code surface").
+// ---------------------------------------------------------------------------
 
 const MCP_URL = process.env.SERVICESTUDIO_MCP_URL ?? 'http://127.0.0.1:41820/mcp';
 const CONCURRENCY = 4;
 const ATTEMPTS = 3;
 const MAX_PRIVATE_DEPTH = 4;
-const CLIENT_NAME = 'outsystems-datagrid lowcode export';
+const USAGE =
+	'Usage: node scripts/export-lowcode-source.js --out <new dir> [--module <name>] [--sample <name>] [--sample-flows <flow,flow,...>]';
 
 const QUERY = `Root { Name Description
   ClientActions { Name Key Public Description InputParameters { Name IsMandatory Description DataType } OutputParameters { Name Description DataType } }
@@ -35,6 +54,13 @@ const argValue = (flag, fallback) => {
 	const index = process.argv.indexOf(flag);
 	return index === -1 ? fallback : process.argv[index + 1];
 };
+
+// "Not found" answers that mean the element does not exist (as a screen, or in
+// this module). "OML not found" is different: a transient failure of a fresh
+// module snapshot, which must not be taken for a missing element.
+const isMissingElement = (error) => /not found/i.test(error.message) && !/OML not found/i.test(error.message);
+
+const sortedList = (items) => [...items].sort((a, b) => a.localeCompare(b)).join('\n  ');
 
 let token = process.env.SERVICESTUDIO_MCP_TOKEN;
 let nextId = 1;
@@ -82,12 +108,13 @@ const connect = async () => {
 	}
 };
 
+// A missing element fails at once: retrying cannot make it appear.
 const withRetries = async (label, action) => {
 	for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
 		try {
 			return await action();
 		} catch (error) {
-			if (attempt === ATTEMPTS) {
+			if (attempt === ATTEMPTS || isMissingElement(error)) {
 				throw new Error(`${label}: ${error.message}`);
 			}
 		}
@@ -125,7 +152,11 @@ const unwrapQuery = (text) => {
 const calledActions = (code) =>
 	[...code.matchAll(/var \w+ = eSpace\.ClientActions\.Named\("(\w+)"\);/g)].map((match) => match[1]);
 
-const exportPrivateActions = async (moduleName, dir, publicNames) => {
+// Private actions that the public ones call, followed a few levels deep, so the
+// generator can map each public action to the JavaScript API it ends up calling.
+// An action of another module (for example a System action) is not in this
+// module and is left out; any other failure is reported.
+const exportPrivateActions = async (moduleName, dir, publicNames, failures) => {
 	const known = new Set(publicNames);
 	let pending = publicNames.flatMap((name) =>
 		calledActions(fs.readFileSync(path.join(dir, 'actions', `${name}.txt`), 'utf8'))
@@ -147,8 +178,10 @@ const exportPrivateActions = async (moduleName, dir, publicNames) => {
 					);
 					write(dir, `private-actions/${name}.txt`, text);
 					exported.push(text);
-				} catch {
-					// an action of another module (for example a System action) cannot be read here; it has no GridAPI call to map
+				} catch (error) {
+					if (!isMissingElement(error)) {
+						failures.push(`private action ${name} (${error.message.slice(0, 120)})`);
+					}
 				}
 			})
 		);
@@ -156,9 +189,9 @@ const exportPrivateActions = async (moduleName, dir, publicNames) => {
 	}
 };
 
-// The screens of the sample module show how the blocks and actions are used.
+// The screens and blocks of the sample module show how the library is used.
 // Only the flows listed are read: the others are navigation and layout.
-const exportSample = async (sampleName, dir, flowNames) => {
+const exportSample = async (sampleName, dir, flowNames, failures) => {
 	console.log(`Reading ${sampleName}...`);
 	const listText = await withRetries('sample list', () =>
 		call('runQuery', {
@@ -169,8 +202,7 @@ const exportSample = async (sampleName, dir, flowNames) => {
 	const flows = JSON.parse(unwrapQuery(listText)).data.Root.MobileFlows.filter((flow) =>
 		flowNames.includes(flow.Name)
 	);
-	const screens = flows.flatMap((flow) => flow.Nodes);
-	const skipped = [];
+	const nodes = flows.flatMap((flow) => flow.Nodes);
 	// A sample flow can hold screens, blocks or both: read each node as a
 	// screen first and, when no screen has that name, as a block.
 	const read = async (name) => {
@@ -178,34 +210,43 @@ const exportSample = async (sampleName, dir, flowNames) => {
 		try {
 			return await call('getScreen', { input });
 		} catch (error) {
-			if (!/not found/i.test(error.message)) {
+			if (!isMissingElement(error)) {
 				throw error;
 			}
 			return call('getWebBlock', { input });
 		}
 	};
+	let exported = 0;
 	await runAll(
-		screens.map((screen) => async () => {
+		nodes.map((node) => async () => {
 			try {
-				write(dir, `sample/${screen.Name}.txt`, await withRetries(screen.Name, () => read(screen.Name)));
+				write(dir, `sample/${node.Name}.txt`, await withRetries(node.Name, () => read(node.Name)));
+				exported++;
 			} catch (error) {
-				skipped.push(`${screen.Name} (${error.message.slice(0, 120)})`);
+				failures.push(`sample ${node.Name} (${error.message.slice(0, 120)})`);
 			}
 		})
 	);
-	console.log(`Exported ${screens.length - skipped.length} sample screens and blocks`);
-	if (skipped.length > 0) {
-		console.log(`Skipped:\n  ${skipped.toSorted((a, b) => a.localeCompare(b)).join('\n  ')}`);
+	console.log(`Exported ${exported} of ${nodes.length} sample screens and blocks`);
+};
+
+// An earlier export left in the folder would be read as part of this one.
+const assertFreshFolder = (dir) => {
+	if (fs.existsSync(dir) && fs.readdirSync(dir).length > 0) {
+		console.error(`${dir} is not empty: pass a new folder (or delete this one) so no earlier export is reused.`);
+		process.exit(2);
 	}
 };
 
 const main = async () => {
-	const dir = path.resolve(argValue('--out', ''));
-	const moduleName = argValue('--module', 'OutSystemsDataGrid');
-	if (!argValue('--out')) {
-		console.error('Usage: node scripts/export-lowcode-source.js --out <dir> [--module <name>] [--sample <name>]');
+	const out = argValue('--out');
+	const moduleName = argValue('--module', DEFAULT_MODULE);
+	if (!out || !moduleName) {
+		console.error(USAGE);
 		process.exit(2);
 	}
+	const dir = path.resolve(out);
+	assertFreshFolder(dir);
 	await connect();
 	console.log(`Reading ${moduleName}...`);
 	const queryText = await withRetries('runQuery', () =>
@@ -249,15 +290,21 @@ const main = async () => {
 		),
 	];
 	await runAll(jobs);
+	const failures = [];
 	await exportPrivateActions(
 		moduleName,
 		dir,
-		actions.map((action) => action.Name)
+		actions.map((action) => action.Name),
+		failures
 	);
-	console.log(`Exported ${blocks.length} blocks and ${actions.length} actions to ${dir}`);
+	console.log(`Exported ${blocks.length} blocks and ${actions.length} actions of ${root.Name} to ${dir}`);
 	const sampleName = argValue('--sample');
 	if (sampleName) {
-		await exportSample(sampleName, dir, argValue('--sample-flows', 'Sample,API').split(','));
+		await exportSample(sampleName, dir, argValue('--sample-flows', DEFAULT_SAMPLE_FLOWS).split(','), failures);
+	}
+	if (failures.length > 0) {
+		console.error(`Not exported, so the export is incomplete:\n  ${sortedList(failures)}`);
+		process.exit(1);
 	}
 };
 

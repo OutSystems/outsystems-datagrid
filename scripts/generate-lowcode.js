@@ -16,22 +16,29 @@
  *
  * <dir> holds query.json (runQuery result), structures.txt (getStructures),
  * blocks/<Name>.txt and actions/<Name>.txt (Model API code of each element),
- * and optionally sample/<Screen>.txt (Model API code of sample screens).
+ * and optionally sample/<Node>.txt (Model API code of sample screens and blocks).
  *
- * Only PUBLIC elements are documented. Output is deterministic: sorted keys,
- * code-unit ordering, LF line endings, no dates, keys or ids of the module.
+ * Only PUBLIC elements are documented. The output is deterministic for a given
+ * export: elements, parameters, enum values and examples (by flow, then name)
+ * are sorted in code-unit order, LF line endings, no dates, keys or ids of the
+ * module.
  */
 const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
+
+// ---------------------------------------------------------------------------
+// Product settings: the only part that differs between the library repos
+// ---------------------------------------------------------------------------
+
+const PRODUCT_TITLE = 'the OutSystems Data Grid';
+const MODULE_NAME = 'OutSystemsDataGrid';
 const OUT_FILE = path.join(ROOT, 'schemas', 'outsystems-data-grid.lowcode.json');
 const API_FILE = path.join(ROOT, 'schemas', 'outsystems-data-grid.api.json');
-
-const MODULE_KEY_PREFIX = 'fn_P9SbK5EO1hMwSQpj9Cw';
-const IDENTIFIER_SUFFIX = '.#IdentifierType';
+// Key under which api.json lists the functions of a namespace.
+const API_MEMBERS = 'methods';
 const JS_API_PATTERN = /OutSystems\.GridAPI(?:\.\w+)+/g;
-const MAX_ACTION_DEPTH = 4;
 
 // Order in which an agent should reach for the elements.
 const ESCALATION = [
@@ -39,12 +46,12 @@ const ESCALATION = [
 	{
 		step: 2,
 		use: 'optional-configs',
-		what: 'The OptionalConfigs structure on a column block for per-column behaviour',
+		what: 'The ...OptionalConfigs structures: OptionalConfigs on the Grid block, ColumnOptionalConfigs and the per-type structure (NumberOptionalConfigs, DateOptionalConfigs, ...) on column blocks, MenuItemOptionalConfigs on menu items',
 	},
 	{
 		step: 3,
 		use: 'additional-blocks',
-		what: 'Column, Pagination, ContextMenu, Accelerators and event blocks added to the screen',
+		what: 'Column, ContextMenu, Accelerators and event blocks added to the screen',
 	},
 	{ step: 4, use: 'client-actions', what: 'Public client actions that read or change the grid at runtime' },
 	{
@@ -57,10 +64,6 @@ const ESCALATION = [
 // Keys that neither the query nor the structures export can name. Each entry
 // records how the name was obtained so a reader can judge it.
 const TYPE_OVERRIDES = {
-	'2UmDmepsh0WSfJ_D1JexCA*UFyKhgq7QIxBWNqRTggVtw': {
-		type: 'List<Integer>',
-		source: 'verified in the Model API code of SetRowAsSelected',
-	},
 	'2UmDmepsh0WSfJ_D1JexCA*YjQe6xq8waZKahIvRfP15A': {
 		type: 'List<NumberAggregateConditionalFormat>',
 		source: 'verified in the Model API code of SetNumberAggregateConditionalFormatting',
@@ -68,14 +71,6 @@ const TYPE_OVERRIDES = {
 	'2UmDmepsh0WSfJ_D1JexCA*V0DejjDtIU2u1eHsZ158BA': {
 		type: 'Object',
 		source: 'the Model API prints NOT_IMPLEMENTED for it; named Object because ArrangeData.Data takes it ("use ToObject()") and the JavaScript handles (grid object, callback) are opaque',
-	},
-	'2UmDmepsh0WSfJ_D1JexCA*ft0uMKaxYcXxcfuED+3yuQ': {
-		type: 'List<ActiveFilters>',
-		source: 'inferred from the OnFiltersChange event parameter name and the ActiveFilters structure',
-	},
-	'2UmDmepsh0WSfJ_D1JexCA*P+PAlEsok+htMUulQcQHsQ': {
-		type: 'List<ActiveSorts>',
-		source: 'inferred from the OnSortChange event parameter name and the ActiveSorts structure',
 	},
 };
 
@@ -93,9 +88,24 @@ const BLOCK_KIND_BY_FLOW = {
 	Columns: 'additional-block',
 	ContextMenu: 'additional-block',
 	Grid_Events: 'additional-block',
-	Pagination: 'additional-block',
 	Structures: 'main-block',
 };
+
+// Comments that Service Studio or the sample template put in every screen.
+const NOTE_BOILERPLATE =
+	/This action runs when the Screen is ready|This action will run before navigating|Get the data to be displayed|This action is necessary to convert|Return the fetched data|The data is required to be provided to the Data Grid in a JSON format/;
+
+// ---------------------------------------------------------------------------
+// Shared: everything below this line is identical in outsystems-charts,
+// outsystems-datagrid and outsystems-maps. Change it in one repo and copy it
+// to the other two (CONTRIBUTING.md, "Low-code surface").
+// ---------------------------------------------------------------------------
+
+const IDENTIFIER_SUFFIX = '.#IdentifierType';
+const MAX_ACTION_DEPTH = 4;
+// OptionalConfigs, XAxisOptionalConfigs, OptionalMapConfigs, DEPRECATED_...
+const OPTIONAL_CONFIGS_TYPE = /Optional\w*Configs$/;
+const INTERNAL_HOSTS = ['atlassian.net', 'slack.com', 'figma.com', 'dev.azure.com'];
 
 const compareStrings = (a, b) => {
 	if (a < b) {
@@ -199,6 +209,11 @@ const renderExpression = (expression, structureVars) => {
 		const inner = renderExpression(list[1], structureVars);
 		return inner === undefined ? undefined : `List<${inner}>`;
 	}
+	const identifier = /^(\w+)\.IdentifierType$/.exec(expression);
+	if (identifier) {
+		const entity = structureVars.get(identifier[1]);
+		return entity === undefined ? undefined : `${entity}.Id`;
+	}
 	return structureVars.get(expression);
 };
 
@@ -263,6 +278,44 @@ const buildKeyNames = (snapshot, code) => {
 	return names;
 };
 
+// A name declared with different types in one element (a nested action
+// reusing it) is ambiguous: it is left out rather than guessed.
+const unambiguousTypes = (expressions) =>
+	new Map([...expressions].filter(([, types]) => types.size === 1).map(([name, types]) => [name, [...types][0]]));
+
+// Same join for the parameters of a block or action: the query gives each
+// parameter's key, the element's own Model API code gives its type expression.
+// Only keys outside the module (built-in and list types) are learned here.
+const learnKeyNames = (names, element, code) => {
+	const expressions = new Map();
+	readTypeDeclarations(
+		code,
+		{
+			structure:
+				/^var (\w+) = eSpace\.(?:Structures\.Named|CreateStructure|Entities\.OfType<[\w.]+>\(\)\.Named)\("(\w+)"\);$/,
+			item: /^var (\w+) = \w+\.Create(?:Input|Output)Parameter\("(\w+)"\);$/,
+			nameOf: (match) => match[2],
+		},
+		(name, expression, structureVars) => {
+			const rendered = renderExpression(expression, structureVars);
+			if (rendered !== undefined) {
+				expressions.set(name, (expressions.get(name) ?? new Set()).add(rendered));
+			}
+		}
+	);
+	const types = unambiguousTypes(expressions);
+	const parameters = [
+		...(element.InputParameters ?? []),
+		...(element.OutputParameters ?? []),
+		...(element.Events ?? []).flatMap((event) => event.InputParameters ?? []),
+	];
+	for (const parameter of parameters) {
+		if (parameter.DataType.startsWith('2UmDm') && types.has(parameter.Name)) {
+			addKeyName(names, parameter.DataType, types.get(parameter.Name), `${element.Name}.${parameter.Name}`);
+		}
+	}
+};
+
 const createResolver = (snapshot, keyNames) => {
 	const localNames = new Map();
 	for (const structure of snapshot.Structures) {
@@ -280,7 +333,9 @@ const createResolver = (snapshot, keyNames) => {
 		if (keyNames.has(key)) {
 			return keyNames.get(key);
 		}
-		if (key.startsWith(`${MODULE_KEY_PREFIX}*`)) {
+		// "<module>*<element>": the element part is the encoded key of a local
+		// structure or entity, whatever the module part is.
+		if (key.includes('*')) {
 			const isIdentifier = key.endsWith(IDENTIFIER_SUFFIX);
 			const name = localNames.get(key.split('*')[1].replace(IDENTIFIER_SUFFIX, ''));
 			if (name !== undefined) {
@@ -369,25 +424,24 @@ const collectJsApi = (name, readCode, depth, seen) => {
 
 const MIN_NOTE_LENGTH = 40;
 const MAX_NOTES = 6;
-// Comments that Service Studio or the sample template put in every screen.
-const NOTE_BOILERPLATE =
-	/This action runs when the Screen is ready|This action will run before navigating|Get the data to be displayed|This action is necessary to convert|Return the fetched data|The data is required to be provided to the Data Grid in a JSON format/;
 
 const mapMatches = (code, pattern, toEntry) => new Map([...code.matchAll(pattern)].map((match) => toEntry(match)));
 
 // Reads the screen code of the sample module and keeps only what concerns the
-// Data Grid: which of its blocks the screen instantiates (inside which
+// library: which of its blocks the screen instantiates (inside which
 // placeholder, with which arguments), which of its actions it runs, and the
 // explanatory comments the authors left in the logic.
 const parseSampleCode = (code) => {
-	const gridModules = new Set(
-		[...code.matchAll(/var (\w+) = eSpace\.References\.Named\("OutSystemsDataGrid"\);/g)].map((match) => match[1])
+	const libraryModules = new Set(
+		[...code.matchAll(new RegExp(String.raw`var (\w+) = eSpace\.References\.Named\("${MODULE_NAME}"\);`, 'g'))].map(
+			(match) => match[1]
+		)
 	);
 	const flows = mapMatches(code, /var (\w+) = (\w+)\.MobileFlows\.Named\("\w+"\);/g, (match) => [match[1], match[2]]);
 	const blockSources = mapMatches(
 		code,
 		/var (\w+) = (\w+)\.Nodes\.OfType<[^>]+>\(\)\.Named\("(\w+)"\);/g,
-		(match) => [match[1], { name: match[3], fromGrid: gridModules.has(flows.get(match[2])) }]
+		(match) => [match[1], { name: match[3], fromLibrary: libraryModules.has(flows.get(match[2])) }]
 	);
 	// Each block instance is joined to the first SourceBlock assigned to its
 	// variable, so no pattern has to span the lines in between.
@@ -418,13 +472,13 @@ const parseSampleCode = (code) => {
 		match[1],
 		match[3],
 	]);
-	const gridActions = (kind) =>
+	const libraryActions = (kind) =>
 		mapMatches(code, new RegExp(String.raw`var (\w+) = (\w+)\.${kind}\.Named\("(\w+)"\);`, 'g'), (match) => [
 			match[1],
-			{ name: match[3], fromGrid: gridModules.has(match[2]) },
+			{ name: match[3], fromLibrary: libraryModules.has(match[2]) },
 		]);
-	const clientActions = gridActions('ClientActions');
-	const serverActions = gridActions('ServerActions');
+	const clientActions = libraryActions('ClientActions');
+	const serverActions = libraryActions('ServerActions');
 
 	const argumentsOf = (owner) =>
 		Object.fromEntries(
@@ -439,7 +493,7 @@ const parseSampleCode = (code) => {
 
 	const blocks = [];
 	for (const [variable, instance] of instances) {
-		if (!instance.source?.fromGrid) {
+		if (!instance.source?.fromLibrary) {
 			continue;
 		}
 		const holder = placeholders.get(instance.parent);
@@ -447,7 +501,7 @@ const parseSampleCode = (code) => {
 		blocks.push({
 			block: instance.source.name,
 			instance: instance.label,
-			inside: holderBlock?.fromGrid ? `${holderBlock.name}.${holder.name}` : undefined,
+			inside: holderBlock?.fromLibrary ? `${holderBlock.name}.${holder.name}` : undefined,
 			args: argumentsOf(variable),
 		});
 	}
@@ -456,7 +510,7 @@ const parseSampleCode = (code) => {
 		const found = [];
 		for (const match of code.matchAll(/^[ \t]*(\w+)\.Action = (\w+);$/gm)) {
 			const action = actions.get(match[2]);
-			if (!action?.fromGrid) {
+			if (!action?.fromLibrary) {
 				continue;
 			}
 			const entry = { action: action.name, args: argumentsOf(match[1]) };
@@ -475,19 +529,55 @@ const parseSampleCode = (code) => {
 				text !== undefined &&
 				text.length >= MIN_NOTE_LENGTH &&
 				/^[A-Z]/.test(text) &&
+				/[.!?)]$/.test(text) &&
 				!NOTE_BOILERPLATE.test(text)
 		);
 	return {
 		blocks,
 		clientActions: calls(clientActions),
 		serverActions: calls(serverActions),
-		notes: [...new Set(notes)].slice(0, MAX_NOTES),
+		notes: [...new Set(notes)],
+	};
+};
+
+const NOTE_KEY_LENGTH = 50;
+const normalizeText = (text) =>
+	text
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, ' ')
+		.trim();
+
+// Sample screens often show a parameter's own description as help text; the
+// file already carries those, so such notes are left out.
+const createDescriptionFilter = (elements) => {
+	const descriptions = [];
+	const collect = (item) => {
+		if (item.description) {
+			descriptions.push(normalizeText(item.description));
+		}
+	};
+	for (const element of elements) {
+		collect(element);
+		[
+			...(element.inputs ?? []),
+			...(element.outputs ?? []),
+			...(element.attributes ?? []),
+			...(element.placeholders ?? []),
+		].forEach(collect);
+		(element.events ?? []).forEach((event) => {
+			collect(event);
+			event.parameters.forEach(collect);
+		});
+	}
+	return (note) => {
+		const key = normalizeText(note).slice(0, NOTE_KEY_LENGTH);
+		return descriptions.some((description) => description.includes(key));
 	};
 };
 
 // Keeps only public elements: the documentation never mentions a non-public one,
 // even when the sample uses it.
-const buildExamples = (dir, snapshotFlows, publicNames) => {
+const buildExamples = (dir, snapshotFlows, publicNames, isDocumented) => {
 	const examples = [];
 	let dropped = 0;
 	const keep = (items, names, field) => {
@@ -508,16 +598,17 @@ const buildExamples = (dir, snapshotFlows, publicNames) => {
 				blocks: keep(parsed.blocks, publicNames.blocks, 'block'),
 				clientActions: keep(parsed.clientActions, publicNames.clientActions, 'action'),
 				serverActions: keep(parsed.serverActions, publicNames.serverActions, 'action'),
-				notes: parsed.notes,
+				notes: parsed.notes.filter((note) => !isDocumented(note)).slice(0, MAX_NOTES),
 			});
 		}
 	}
 	if (dropped > 0) {
 		console.log(`Examples: ${dropped} uses of non-public elements left out`);
 	}
-	return examples.filter(
-		(example) => example.blocks.length + example.clientActions.length + example.serverActions.length > 0
-	);
+	// Sorted, because Service Studio does not list the sample's flows in a stable order.
+	return examples
+		.filter((example) => example.blocks.length + example.clientActions.length + example.serverActions.length > 0)
+		.sort((a, b) => compareStrings(a.flow, b.flow) || compareStrings(a.name, b.name));
 };
 
 // ---------------------------------------------------------------------------
@@ -540,7 +631,7 @@ const toParameter = (parameter, resolve, defaults) => {
 };
 
 const optionalConfigsOf = (inputs) =>
-	inputs.filter((input) => input.type.endsWith('OptionalConfigs')).map((input) => input.name);
+	inputs.filter((input) => OPTIONAL_CONFIGS_TYPE.test(input.type)).map((input) => input.name);
 
 const toBlock = (flowName, node, resolve, details) => {
 	const noDefaults = new Map();
@@ -605,23 +696,41 @@ const toEnum = (entity) => ({
 	values: entity.Records.map((record) => record.Identifier).sort(compareStrings),
 });
 
+// Every public block and client action needs its Model API code: without it the
+// file would silently lose defaults, placeholders and jsApi. Private actions
+// may be missing (an action of another module cannot be exported).
+const assertCompleteExport = (dir, publicNodes, publicActions) => {
+	const missing = [
+		...publicNodes.map((node) => `blocks/${node.Name}.txt`),
+		...publicActions.map((action) => `actions/${action.Name}.txt`),
+	].filter((relative) => !fs.existsSync(path.join(dir, relative)));
+	if (missing.length > 0) {
+		throw new Error(`The export is incomplete, export it again. Missing:\n  ${missing.join('\n  ')}`);
+	}
+};
+
 const build = (dir) => {
 	const snapshot = JSON.parse(readSource(dir, 'query.json')).data.Root;
-	const { resolve, notes } = createResolver(snapshot, buildKeyNames(snapshot, readSource(dir, 'structures.txt')));
+	const publicNodes = snapshot.MobileFlows.flatMap((flow) => flow.Nodes).filter((item) => item.Public === true);
+	const publicActions = snapshot.ClientActions.filter((item) => item.Public === true);
+	assertCompleteExport(dir, publicNodes, publicActions);
+	console.log(
+		`Source: ${snapshot.Name}, ${/Version \d+\.\d+\.\d+/.exec(snapshot.Description ?? '') ?? 'no version'}`
+	);
 	const actionCode = (name) =>
 		readOptional(dir, `actions/${name}.txt`) ?? readOptional(dir, `private-actions/${name}.txt`);
+	const keyNames = buildKeyNames(snapshot, readSource(dir, 'structures.txt'));
+	for (const node of publicNodes) {
+		learnKeyNames(keyNames, node, readSource(dir, `blocks/${node.Name}.txt`));
+	}
+	for (const action of publicActions) {
+		learnKeyNames(keyNames, action, actionCode(action.Name));
+	}
+	const { resolve, notes } = createResolver(snapshot, keyNames);
 	const blocks = [];
 	for (const flow of snapshot.MobileFlows) {
 		for (const node of flow.Nodes.filter((item) => item.Public === true)) {
-			const code = readOptional(dir, `blocks/${node.Name}.txt`);
-			blocks.push(
-				toBlock(
-					flow.Name,
-					node,
-					resolve,
-					code === undefined ? { defaults: new Map(), placeholders: [] } : parseBlockCode(code)
-				)
-			);
+			blocks.push(toBlock(flow.Name, node, resolve, parseBlockCode(readSource(dir, `blocks/${node.Name}.txt`))));
 		}
 	}
 	const actions = snapshot.ClientActions.filter((action) => action.Public === true).map((action) =>
@@ -642,12 +751,21 @@ const build = (dir) => {
 		serverActions: new Set(serverActions.map((action) => action.name)),
 	};
 	const examples =
-		sampleList === undefined ? [] : buildExamples(dir, JSON.parse(sampleList).data.Root.MobileFlows, publicNames);
+		sampleList === undefined
+			? []
+			: buildExamples(
+					dir,
+					JSON.parse(sampleList).data.Root.MobileFlows,
+					publicNames,
+					createDescriptionFilter([...blocks, ...actions, ...serverActions, ...structures])
+				);
+	if (sampleList !== undefined && examples.length === 0) {
+		throw new Error(`The sample screens use no public element of ${MODULE_NAME}: check the module name`);
+	}
 	return dropUndefined({
-		$comment:
-			'Low-code surface of the OutSystems Data Grid, public elements only. Generated by scripts/generate-lowcode.js from the OutSystemsDataGrid module; do not edit by hand. Use these blocks, parameters, placeholders and client actions first; use the JavaScript API (jsApi, and api.json) only to extend behaviour they do not offer.',
+		$comment: `Low-code surface of ${PRODUCT_TITLE}, public elements only. Generated by scripts/generate-lowcode.js from the ${MODULE_NAME} module; do not edit by hand. Use these blocks, parameters, placeholders and client actions first; use the JavaScript API (jsApi, and api.json) only to extend behaviour they do not offer.`,
 		module: {
-			name: snapshot.Name,
+			name: MODULE_NAME,
 			platform: 'OutSystems 11 (Reactive)',
 			moduleVersion: version ? version[1] : undefined,
 		},
@@ -666,7 +784,21 @@ const build = (dir) => {
 // Validation of the written file (needs no Service Studio)
 // ---------------------------------------------------------------------------
 
-const BUILTIN_TYPES = new Set(['Boolean', 'Date', 'DateTime', 'Decimal', 'Integer', 'LongInteger', 'Object', 'Text']);
+const BUILTIN_TYPES = new Set([
+	'BinaryData',
+	'Boolean',
+	'Currency',
+	'Date',
+	'DateTime',
+	'Decimal',
+	'Email',
+	'Integer',
+	'LongInteger',
+	'Object',
+	'PhoneNumber',
+	'Text',
+	'Time',
+]);
 
 const baseTypeName = (type) => {
 	const list = /^List<(.+)>$/.exec(type);
@@ -679,9 +811,9 @@ const jsApiProblems = (doc) => {
 	for (const action of doc.clientActions) {
 		for (const call of action.jsApi ?? []) {
 			const split = call.lastIndexOf('.');
-			const methods = api[call.slice(0, split)]?.methods ?? {};
-			if (!(call.slice(split + 1) in methods)) {
-				problems.push(`${action.name}: ${call} is not in outsystems-data-grid.api.json`);
+			const functions = api[call.slice(0, split)]?.[API_MEMBERS] ?? {};
+			if (!(call.slice(split + 1) in functions)) {
+				problems.push(`${action.name}: ${call} is not in ${path.basename(API_FILE)}`);
 			}
 		}
 	}
@@ -720,8 +852,25 @@ const exampleProblems = (doc) => {
 	return problems;
 };
 
+// Module descriptions and sample notes are free text: they must not leak an
+// internal tool host into a public repository.
+const internalHostProblems = (text) =>
+	INTERNAL_HOSTS.filter((host) => text.includes(host)).map(
+		(host) => `internal host "${host}" found; fix the text in the module or add a description override`
+	);
+
+const serialize = (doc) => {
+	const text = `${JSON.stringify(doc, null, '\t')}\n`;
+	const problems = internalHostProblems(text);
+	if (problems.length > 0) {
+		throw new Error(problems.join('\n'));
+	}
+	return text;
+};
+
 const validate = (file) => {
-	const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+	const text = fs.readFileSync(file, 'utf8');
+	const doc = JSON.parse(text);
 	const known = new Set([...BUILTIN_TYPES, ...doc.structures.map((s) => s.name), ...doc.enums.map((e) => e.name)]);
 	const problems = [];
 	const check = (owner, parameter) => {
@@ -743,7 +892,7 @@ const validate = (file) => {
 	for (const structure of doc.structures) {
 		structure.attributes.forEach((attribute) => check(structure.name, attribute));
 	}
-	return [...problems, ...jsApiProblems(doc), ...exampleProblems(doc)];
+	return [...problems, ...jsApiProblems(doc), ...exampleProblems(doc), ...internalHostProblems(text)];
 };
 
 const main = () => {
@@ -761,7 +910,7 @@ const main = () => {
 		process.exit(2);
 	}
 	const output = build(path.resolve(sourceDir));
-	fs.writeFileSync(OUT_FILE, `${JSON.stringify(output, null, '\t')}\n`);
+	fs.writeFileSync(OUT_FILE, serialize(output));
 	console.log(
 		`Wrote ${path.relative(ROOT, OUT_FILE)}: ${output.blocks.length} blocks, ${output.clientActions.length} client actions, ${output.structures.length} structures, ${output.enums.length} enums`
 	);
