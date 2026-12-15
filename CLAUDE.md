@@ -16,14 +16,13 @@ OutSystems Data Grid wraps Wijmo FlexGrid v5.20262.60 to deliver enterprise-grad
 | Command            | Purpose                                    |
 | ------------------ | ------------------------------------------ |
 | `npm run setup`    | Install dependencies + start dev mode      |
-| `npm run build`    | `build:local` + `llms:check` + `schemas:check` (what CI runs) |
-| `npm run build:lowcode` | `build`, then `lowcode:validate` (the build plus the low-code check) |
+| `npm run build`    | `build:local` + `llms:check` + `schemas:check` + `lowcode:validate` (what CI runs) |
 | `npm run build:local` | Production build + lintfix + lint (the previous `build`) |
 | `npm run llms:generate` | Regenerate `llms-full.txt` (`llms:check` fails when it is stale) |
 | `npm run schemas:generate` | Regenerate `schemas/outsystems-data-grid.api.json` and `.config.schema.json` from the source (`schemas:check` fails when stale) |
 | `npm run lowcode:export` | Read the low-code source (blocks, actions, sample screens) from the OutSystemsDataGrid module open in Service Studio: `-- --out .lowcode-source --sample OutSystemsDataGridSample` (see `scripts/export-lowcode-source.js`) |
 | `npm run lowcode:generate` | Regenerate `schemas/outsystems-data-grid.lowcode.json` from an export: `-- --source .lowcode-source` |
-| `npm run lowcode:validate` | Offline check of the low-code file against `outsystems-data-grid.api.json` (run by `build:lowcode`, not by `build`) |
+| `npm run lowcode:validate` | Offline check of the low-code file against `outsystems-data-grid.api.json` (run by `build`) |
 | `npm run dev`      | Dev server (browser-sync, port 3000)       |
 | `npm run lint`     | ESLint check                               |
 | `npm run lintfix`  | ESLint auto-fix                            |
@@ -47,8 +46,9 @@ See [CONTRIBUTING.md](./.github/CONTRIBUTING.md) for CI expectations (`npm run b
 - `docs/adr/` -- Architecture Decision Records
 - `scripts/` -- generators for `llms-full.txt` and `schemas/` (run by `npm run build`), and the Service Studio exporter and generator for the low-code file
 - `schemas/` -- generated API metadata, config JSON Schema and the low-code surface (`outsystems-data-grid.lowcode.json`: public blocks, parameters, placeholders, client and server actions, structures, enums, sample usage)
-- `llms.txt`, `llms-full.txt` -- agent index (hand-written) and the full-text bundle generated from it plus this file, ARCHITECTURE.md, CONTEXT.md, CONTRIBUTING.md and the consumer skill
-- `.claude/skills/` -- `using-outsystems-data-grid` (consumer skill) and `upgrade-wijmo-version` (maintainer runbook)
+- `llms.txt`, `llms-full.txt` -- agent index (hand-written) and the full-text bundle generated from it plus this file, ARCHITECTURE.md, CONTEXT.md, CONTRIBUTING.md and `docs/using-outsystems-data-grid.md`
+- `docs/using-outsystems-data-grid.md` -- how to use and extend the Data Grid (low-code first), also loaded as the `using-outsystems-data-grid` skill
+- `.claude/skills/` -- `using-outsystems-data-grid` (points to the guide above) and `upgrade-wijmo-version` (maintainer runbook)
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md) for component boundary details and the three-layer namespace design (OSFramework / OutSystems / Providers).
 
@@ -102,7 +102,7 @@ Runtime toggles: `OutSystems.GridAPI.Security.EnableCellDataSanitizer(gridID)` /
 - `src/@types/wijmo-5.20262.60/` -- vendored Wijmo type definitions
 - `llms-full.txt`, `schemas/*.json` -- generated; run `npm run llms:generate` / `npm run schemas:generate` instead, also after editing CLAUDE.md, ARCHITECTURE.md or CONTRIBUTING.md (and after a Wijmo upgrade)
 - `schemas/outsystems-data-grid.lowcode.json` -- generated from the OutSystemsDataGrid module in Service Studio, not from `src/`. When a block, parameter, placeholder or client/server action changes in the module, re-export and regenerate it (`lowcode:export`, `lowcode:generate`). Only public elements are documented. The exported source (`.lowcode-source/`) and the OML files are not committed.
-- Agent guidance is low-code first: blocks, parameters, placeholders and actions before `OutSystems.GridAPI.*`, which is the way to extend behaviour they do not offer. Keep `llms.txt` and the consumer skill in that order.
+- Agent guidance is low-code first: blocks, parameters, placeholders and actions before `OutSystems.GridAPI.*`, which is the way to extend behaviour they do not offer. Keep `llms.txt` and `docs/using-outsystems-data-grid.md` in that order.
 
 ## ADRs
 

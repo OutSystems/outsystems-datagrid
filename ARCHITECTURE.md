@@ -127,4 +127,4 @@ OutSystems Integration Studio extension that converts OutSystems entity records 
 
 The TypeScript codebase compiles to a single AMD module (`dist/GridFramework.js`) that OutSystems applications load as a script resource. The .NET extension compiles to a DLL and deploys with OutSystems platform.
 
-Run `npm run build` for production artifacts (it also runs `llms:check` and `schemas:check`, which fail when the generated `llms-full.txt` or `schemas/*.json` are stale; regenerate with `npm run llms:generate` / `npm run schemas:generate`) or `npm run dev` for browser-sync on port 3000. See `gulpfile.js` and `gulp/Tasks/` for build orchestration details.
+Run `npm run build` for production artifacts (it also runs `llms:check` and `schemas:check`, which fail when the generated `llms-full.txt` or `schemas/*.json` are stale, regenerate with `npm run llms:generate` / `npm run schemas:generate`, and `lowcode:validate`, an offline check of the low-code file) or `npm run dev` for browser-sync on port 3000. See `gulpfile.js` and `gulp/Tasks/` for build orchestration details.

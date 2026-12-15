@@ -25,7 +25,7 @@ The JavaScript API is only half of the surface. An OutSystems app uses the Data 
 ## Decision Drivers
 
 -   Agent-facing facts must not be able to drift from the code.
--   The check must run where CI already runs, without a new job.
+-   The check must run where CI already runs, without a new job: CI already runs `npm run build`, so a check added to the build runs the same way in CI and locally, and the workflow needs no change to review or maintain.
 -   Output must be identical across machines and operating systems.
 -   The hand-written part must stay small and reviewable.
 
@@ -61,10 +61,10 @@ For the low-code surface:
 Option 3.
 
 -   `scripts/generate-schemas.js` writes `schemas/outsystems-data-grid.api.json` (exported functions of `OutSystems.GridAPI.*`, enums with values) and `schemas/outsystems-data-grid.config.schema.json` (the JSON input types and the config classes, all keys optional).
--   `scripts/generate-llms-full.js` builds `llms-full.txt` from `llms.txt`, the consumer skill and the repository documents.
--   `npm run build` now runs `build:local` (the previous build, unchanged), then `llms:check` and `schemas:check`.
+-   `scripts/generate-llms-full.js` builds `llms-full.txt` from `llms.txt`, `docs/using-outsystems-data-grid.md` and the repository documents.
+-   `npm run build` now runs `build:local` (the previous build, unchanged), then `llms:check`, `schemas:check` and `lowcode:validate` (see Option 7).
 -   Outputs contain no version and no date. They normalise line endings and use sorted keys.
--   A consumer skill, `using-outsystems-data-grid`, carries the judgement that cannot be generated (lifecycle, common mistakes), with an `effectiveness.yml` to measure it.
+-   A hand-written guide, `docs/using-outsystems-data-grid.md`, carries the judgement that cannot be generated (lifecycle, common mistakes). It is plain library documentation, linked from `llms.txt` and bundled in `llms-full.txt`, so any tool or reader can use it; the `using-outsystems-data-grid` skill only points to it, so Claude Code still loads it for contributors.
 
 Option 7, for the low-code surface:
 
@@ -75,21 +75,21 @@ Option 7, for the low-code surface:
 -   A partial export is never used: the exporter writes only to a new or empty folder and fails when it could not read an element (other than an action of another module), and the generator refuses an export that lacks the code of a public block or action.
 -   As for the other generators, generation fails if an internal tool host appears in the output; `lowcode:validate` checks it too, because module descriptions and sample texts are free text.
 -   The two scripts are shared with the OutSystems Charts and Maps repositories: only a "Product settings" block at the top of each differs.
--   `npm run lowcode:validate` checks the file offline: every type resolves to a built-in type or a public structure or enum, every `jsApi` function exists in `outsystems-data-grid.api.json`, and every example uses documented elements and parameters. `npm run build:lowcode` runs the build plus this check; the default `npm run build` does not run it, so CI is unchanged.
--   The skill and `llms.txt` are low-code first: blocks, parameters, optional configs, additional blocks and client actions before the JavaScript API, which is presented as the way to extend what they do not offer.
+-   `npm run lowcode:validate` checks the file offline: every type resolves to a built-in type or a public structure or enum, every `jsApi` function exists in `outsystems-data-grid.api.json`, and every example uses documented elements and parameters. It needs no Service Studio, so `npm run build` runs it, and with it CI, without a new job.
+-   The guide and `llms.txt` are low-code first: blocks, parameters, optional configs, additional blocks and client actions before the JavaScript API, which is presented as the way to extend what they do not offer.
 -   OML files and the exported folder are not committed.
 
 ## Consequences
 
--   Changing a public signature, a config type, an enum, the skill or one of the bundled documents makes `npm run build` fail until `npm run llms:generate` / `npm run schemas:generate` is run and the result committed. This is documented in `CONTRIBUTING.md`.
+-   Changing a public signature, a config type, an enum, the guide or one of the bundled documents makes `npm run build` fail until `npm run llms:generate` / `npm run schemas:generate` is run and the result committed. This is documented in `CONTRIBUTING.md`.
 -   A Wijmo upgrade changes `CLAUDE.md` and `ARCHITECTURE.md` (the build string), so it also needs a regeneration; the upgrade skill should mention it.
 -   The schemas cannot say which keys are required or which values a plain string accepts, because the source does not encode it.
 -   A different TypeScript patch version could print a type differently and fail `schemas:check` on another machine. If it happens, pin TypeScript exactly or loosen the type printing.
--   The skill's effect on agent answers is unmeasured until its `effectiveness.yml` has been run.
+-   The guide's effect on agent answers is not measured.
 -   The low-code file is only as current as the last export. After changing a public block, parameter, placeholder or action in the module, export and regenerate it; nothing fails when this is forgotten, except `lowcode:validate` when the change breaks a reference.
 -   Exporting is slow (the MCP server answers in about 30 s per element; the module and the sample take tens of minutes) and needs Service Studio and an approval.
 -   The file records the module version it was read from (`module.moduleVersion`), which can lag the library version in `package.json` (the module is bumped at release).
--   CI runs neither the export nor `lowcode:validate`, so renaming or removing a public `OutSystems.GridAPI` function can break the file's `jsApi` entries without failing CI. Run `npm run build:lowcode` when changing one.
+-   CI does not run the export: only `lowcode:validate` runs in the build, so renaming or removing a public `OutSystems.GridAPI` function that a `jsApi` entry points at fails the build, but a change in the module is only seen after the next export.
 -   A change to the shared scripts has to be copied to the Charts and Maps repositories.
 -   The low-code file is large (about 250 KB). It is meant to be looked up, not loaded whole.
 
@@ -101,4 +101,4 @@ Option 7, for the low-code surface:
 
 ## Date
 
-2026-12-09 (low-code surface added 2026-12-10)
+2026-12-09 (low-code surface added 2026-12-10; guide moved to docs and `lowcode:validate` added to the build 2026-12-15)

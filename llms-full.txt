@@ -14,13 +14,13 @@ Key facts for agents:
 
 ## Low-code (use first)
 
-- [Consumer skill](https://github.com/OutSystems/outsystems-datagrid/blob/dev/.claude/skills/using-outsystems-data-grid/SKILL.md): order of preference, how to build a grid with blocks and actions, a table of the sample screens, and the JavaScript API for what low-code does not cover.
+- [Using the Data Grid](https://github.com/OutSystems/outsystems-datagrid/blob/dev/docs/using-outsystems-data-grid.md): order of preference, how to build a grid with blocks and actions, a table of the sample screens, and the JavaScript API for what low-code does not cover.
 - [Low-code surface](https://github.com/OutSystems/outsystems-datagrid/blob/dev/schemas/outsystems-data-grid.lowcode.json): every public block (parameters with types, defaults and mandatory flags, placeholders, events), client action (with the `OutSystems.GridAPI` function it wraps), server action (`ArrangeData`), structure and enum, plus usage examples taken from the sample module. Look elements up here before using them.
 - [Living documentation and sample module](https://outsystemsui.outsystems.com/OutSystemsDataGridSample/): the `OutSystemsDataGridSample` module, one screen per task (save changes, add and remove rows, dependent dropdowns, server pagination, conditional formatting, context menu, ...). Use it as the practical example of how the Data Grid is used.
 
 ## JavaScript API (extend what low-code does not offer)
 
-- [Consumer skill, JavaScript sections](https://github.com/OutSystems/outsystems-datagrid/blob/dev/.claude/skills/using-outsystems-data-grid/SKILL.md): public API, grid and column lifecycle, column configs, events, common mistakes, with the source file for each.
+- [Using the Data Grid, JavaScript sections](https://github.com/OutSystems/outsystems-datagrid/blob/dev/docs/using-outsystems-data-grid.md): public API, grid and column lifecycle, column configs, events, common mistakes, with the source file for each.
 - [API metadata](https://github.com/OutSystems/outsystems-datagrid/blob/dev/schemas/outsystems-data-grid.api.json): generated list of every public function with parameter types, and all enums with values (column types, events, error codes).
 - [Config JSON Schema](https://github.com/OutSystems/outsystems-datagrid/blob/dev/schemas/outsystems-data-grid.config.schema.json): generated types of the JSON passed to `CreateGrid`, `CreateColumn` and its editor config (all keys optional).
 - [Public API sources](https://github.com/OutSystems/outsystems-datagrid/tree/dev/src/OutSystems/GridAPI): one file per feature area.
@@ -47,7 +47,7 @@ Key facts for agents:
 
 Generated from the repository files listed below by scripts/generate-llms-full.js. Do not edit by hand; edit the source files and regenerate.
 
-## Source: .claude/skills/using-outsystems-data-grid/SKILL.md
+## Source: docs/using-outsystems-data-grid.md
 
 ### Using OutSystems Data Grid
 
@@ -57,7 +57,7 @@ Web apps. It compiles to one AMD module, `dist/GridFramework.js`. A .NET
 extension (`extension/DataGridUtils`) converts OutSystems records to the JSON the
 grid consumes. The Wijmo build is pinned in `package.json`; read it there.
 
-#### When to Use
+#### What this covers
 
 - Building or changing a grid in an OutSystems app: which block, parameter, placeholder, event or action to use.
 - Calling or explaining `OutSystems.GridAPI.*` (create a grid, columns, data, events) for behaviour the low-code elements do not offer.
@@ -65,9 +65,9 @@ grid consumes. The Wijmo build is pinned in `package.json`; read it there.
 - Finding the file that implements a public call.
 - Adding a column type or a grid feature.
 
-#### When NOT to Use
+#### Not covered here
 
-- Upgrading Wijmo: use the `upgrade-wijmo-version` skill.
+- Upgrading Wijmo: see `.claude/skills/upgrade-wijmo-version/SKILL.md`.
 - Wijmo FlexGrid internals: see the Wijmo API reference.
 - The OutSystems-side widget or module wiring (Service Studio): not in this repo.
 
@@ -264,13 +264,13 @@ Namespaces under `OutSystems.GridAPI` (full signatures in
 
 #### Machine-readable reference
 
-- `schemas/outsystems-data-grid.lowcode.json`: the low-code surface (public blocks, parameters, placeholders, events, client and server actions, structures, enums, usage examples) and, per client action, the JavaScript function it wraps. Generated from the OutSystemsDataGrid module in Service Studio by `npm run lowcode:export` and `npm run lowcode:generate`; `npm run lowcode:validate` (run by `npm run build:lowcode`, not by the default build) checks it against the API file below.
+- `schemas/outsystems-data-grid.lowcode.json`: the low-code surface (public blocks, parameters, placeholders, events, client and server actions, structures, enums, usage examples) and, per client action, the JavaScript function it wraps. Generated from the OutSystemsDataGrid module in Service Studio by `npm run lowcode:export` and `npm run lowcode:generate`; `npm run lowcode:validate` (part of `npm run build`) checks it against the API file below.
 - `schemas/outsystems-data-grid.api.json`: every public function with parameter types, all enums with values.
 - `schemas/outsystems-data-grid.config.schema.json`: the JSON input types and the config classes (all keys optional; the source does not mark required ones).
 
 The API and config files above are generated from the source by `npm run schemas:generate`
 and the build fails when they are stale. The low-code file cannot be regenerated
-by CI (only Service Studio can read the module): `build:lowcode` only validates it, and the default build does not check it.
+by CI (only Service Studio can read the module): the build only validates it.
 
 ## Source: CLAUDE.md
 
@@ -292,14 +292,13 @@ OutSystems Data Grid wraps Wijmo FlexGrid v5.20262.60 to deliver enterprise-grad
 | Command            | Purpose                                    |
 | ------------------ | ------------------------------------------ |
 | `npm run setup`    | Install dependencies + start dev mode      |
-| `npm run build`    | `build:local` + `llms:check` + `schemas:check` (what CI runs) |
-| `npm run build:lowcode` | `build`, then `lowcode:validate` (the build plus the low-code check) |
+| `npm run build`    | `build:local` + `llms:check` + `schemas:check` + `lowcode:validate` (what CI runs) |
 | `npm run build:local` | Production build + lintfix + lint (the previous `build`) |
 | `npm run llms:generate` | Regenerate `llms-full.txt` (`llms:check` fails when it is stale) |
 | `npm run schemas:generate` | Regenerate `schemas/outsystems-data-grid.api.json` and `.config.schema.json` from the source (`schemas:check` fails when stale) |
 | `npm run lowcode:export` | Read the low-code source (blocks, actions, sample screens) from the OutSystemsDataGrid module open in Service Studio: `-- --out .lowcode-source --sample OutSystemsDataGridSample` (see `scripts/export-lowcode-source.js`) |
 | `npm run lowcode:generate` | Regenerate `schemas/outsystems-data-grid.lowcode.json` from an export: `-- --source .lowcode-source` |
-| `npm run lowcode:validate` | Offline check of the low-code file against `outsystems-data-grid.api.json` (run by `build:lowcode`, not by `build`) |
+| `npm run lowcode:validate` | Offline check of the low-code file against `outsystems-data-grid.api.json` (run by `build`) |
 | `npm run dev`      | Dev server (browser-sync, port 3000)       |
 | `npm run lint`     | ESLint check                               |
 | `npm run lintfix`  | ESLint auto-fix                            |
@@ -323,8 +322,9 @@ See [CONTRIBUTING.md](./.github/CONTRIBUTING.md) for CI expectations (`npm run b
 - `docs/adr/` -- Architecture Decision Records
 - `scripts/` -- generators for `llms-full.txt` and `schemas/` (run by `npm run build`), and the Service Studio exporter and generator for the low-code file
 - `schemas/` -- generated API metadata, config JSON Schema and the low-code surface (`outsystems-data-grid.lowcode.json`: public blocks, parameters, placeholders, client and server actions, structures, enums, sample usage)
-- `llms.txt`, `llms-full.txt` -- agent index (hand-written) and the full-text bundle generated from it plus this file, ARCHITECTURE.md, CONTEXT.md, CONTRIBUTING.md and the consumer skill
-- `.claude/skills/` -- `using-outsystems-data-grid` (consumer skill) and `upgrade-wijmo-version` (maintainer runbook)
+- `llms.txt`, `llms-full.txt` -- agent index (hand-written) and the full-text bundle generated from it plus this file, ARCHITECTURE.md, CONTEXT.md, CONTRIBUTING.md and `docs/using-outsystems-data-grid.md`
+- `docs/using-outsystems-data-grid.md` -- how to use and extend the Data Grid (low-code first), also loaded as the `using-outsystems-data-grid` skill
+- `.claude/skills/` -- `using-outsystems-data-grid` (points to the guide above) and `upgrade-wijmo-version` (maintainer runbook)
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md) for component boundary details and the three-layer namespace design (OSFramework / OutSystems / Providers).
 
@@ -378,7 +378,7 @@ Runtime toggles: `OutSystems.GridAPI.Security.EnableCellDataSanitizer(gridID)` /
 - `src/@types/wijmo-5.20262.60/` -- vendored Wijmo type definitions
 - `llms-full.txt`, `schemas/*.json` -- generated; run `npm run llms:generate` / `npm run schemas:generate` instead, also after editing CLAUDE.md, ARCHITECTURE.md or CONTRIBUTING.md (and after a Wijmo upgrade)
 - `schemas/outsystems-data-grid.lowcode.json` -- generated from the OutSystemsDataGrid module in Service Studio, not from `src/`. When a block, parameter, placeholder or client/server action changes in the module, re-export and regenerate it (`lowcode:export`, `lowcode:generate`). Only public elements are documented. The exported source (`.lowcode-source/`) and the OML files are not committed.
-- Agent guidance is low-code first: blocks, parameters, placeholders and actions before `OutSystems.GridAPI.*`, which is the way to extend behaviour they do not offer. Keep `llms.txt` and the consumer skill in that order.
+- Agent guidance is low-code first: blocks, parameters, placeholders and actions before `OutSystems.GridAPI.*`, which is the way to extend behaviour they do not offer. Keep `llms.txt` and `docs/using-outsystems-data-grid.md` in that order.
 
 #### ADRs
 
@@ -528,7 +528,7 @@ OutSystems Integration Studio extension that converts OutSystems entity records 
 
 The TypeScript codebase compiles to a single AMD module (`dist/GridFramework.js`) that OutSystems applications load as a script resource. The .NET extension compiles to a DLL and deploys with OutSystems platform.
 
-Run `npm run build` for production artifacts (it also runs `llms:check` and `schemas:check`, which fail when the generated `llms-full.txt` or `schemas/*.json` are stale; regenerate with `npm run llms:generate` / `npm run schemas:generate`) or `npm run dev` for browser-sync on port 3000. See `gulpfile.js` and `gulp/Tasks/` for build orchestration details.
+Run `npm run build` for production artifacts (it also runs `llms:check` and `schemas:check`, which fail when the generated `llms-full.txt` or `schemas/*.json` are stale, regenerate with `npm run llms:generate` / `npm run schemas:generate`, and `lowcode:validate`, an offline check of the low-code file) or `npm run dev` for browser-sync on port 3000. See `gulpfile.js` and `gulp/Tasks/` for build orchestration details.
 
 ## Source: CONTEXT.md
 
@@ -695,8 +695,7 @@ PRs targeting `dev` trigger an automated build (`npm install` then `npm run buil
 | Command            | Description                                    |
 | ------------------ | ---------------------------------------------- |
 | `npm run setup`    | Install dependencies and start dev mode        |
-| `npm run build`    | `build:local`, then `llms:check` and `schemas:check` (what CI runs) |
-| `npm run build:lowcode` | `build`, then `lowcode:validate` (the build plus the low-code check) |
+| `npm run build`    | `build:local`, then `llms:check`, `schemas:check` and `lowcode:validate` (what CI runs) |
 | `npm run build:local` | Production build + lintfix + lint (the previous `build`) |
 | `npm run llms:generate` | Regenerate `llms-full.txt` |
 | `npm run schemas:generate` | Regenerate `schemas/*.json` |
@@ -711,11 +710,11 @@ PRs targeting `dev` trigger an automated build (`npm install` then `npm run buil
 
 Do not bump `typedoc`, `typedoc-plugin-merge-modules` and `typedoc-umlclass` independently: they must stay compatible with each other (ADR-0006).
 
-`npm run build` must pass without errors or warnings before submitting a PR. `llms-full.txt` and `schemas/` are generated from the source and the docs: if `llms:check` or `schemas:check` fails, run `npm run llms:generate` or `npm run schemas:generate` and commit the result. Run those after changing a public API signature, a config type, an enum, the skill, `llms.txt`, or the documents listed in `scripts/generate-llms-full.js`.
+`npm run build` must pass without errors or warnings before submitting a PR. `llms-full.txt` and `schemas/` are generated from the source and the docs: if `llms:check` or `schemas:check` fails, run `npm run llms:generate` or `npm run schemas:generate` and commit the result. Run those after changing a public API signature, a config type, an enum, `docs/using-outsystems-data-grid.md`, `llms.txt`, or the documents listed in `scripts/generate-llms-full.js`.
 
-`schemas/outsystems-data-grid.lowcode.json` is different: it describes the public blocks, parameters, placeholders and client/server actions of the OutSystemsDataGrid module, which only Service Studio can read, so `npm run build:lowcode` (the build plus `lowcode:validate`) validates it against `outsystems-data-grid.api.json`, but nothing can regenerate it without Service Studio. The default `npm run build` does not check it, and neither does CI: run `npm run build:lowcode` also when you rename or remove a public JavaScript API function, because the file's `jsApi` entries point at them. After changing a public block, parameter, placeholder or action in the module, export and regenerate it and commit only the generated file. The export needs Service Studio open with the module (and the sample) loaded and its MCP Server enabled; `lowcode:export` asks for an access approval unless `SERVICESTUDIO_MCP_TOKEN` holds a session token, writes only to a new or empty folder (delete `.lowcode-source` first), and fails when it could not read every element: don't generate from a failed export. Do not commit OML files or the exported folder.
+`schemas/outsystems-data-grid.lowcode.json` is different: it describes the public blocks, parameters, placeholders and client/server actions of the OutSystemsDataGrid module, which only Service Studio can read. `npm run build` (and so CI) validates it offline against `outsystems-data-grid.api.json` with `lowcode:validate`, so renaming or removing a public JavaScript API function that its `jsApi` entries point at fails the build, but nothing can regenerate it without Service Studio. After changing a public block, parameter, placeholder or action in the module, export and regenerate it and commit only the generated file. The export needs Service Studio open with the module (and the sample) loaded and its MCP Server enabled; `lowcode:export` asks for an access approval unless `SERVICESTUDIO_MCP_TOKEN` holds a session token, writes only to a new or empty folder (delete `.lowcode-source` first), and fails when it could not read every element: don't generate from a failed export. Do not commit OML files or the exported folder.
 
-`scripts/export-lowcode-source.js` and `scripts/generate-lowcode.js` are shared with the OutSystems Charts and Maps repositories: only the "Product settings" block at the top of each differs. When you change the code below it, make the same change there.
+`scripts/export-lowcode-source.js` and `scripts/generate-lowcode.js` are shared with the [OutSystems Charts](https://github.com/OutSystems/outsystems-charts) and [OutSystems Maps](https://github.com/OutSystems/outsystems-maps) repositories: only the "Product settings" block at the top of each differs. When you change the code below it, make the same change there.
 
 ##### .NET Extension
 
