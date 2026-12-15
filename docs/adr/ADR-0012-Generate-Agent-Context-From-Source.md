@@ -72,7 +72,7 @@ Option 7, for the low-code surface:
 -   Only public elements are documented. Elements that are not public are left out even when the sample uses them.
 -   Type names come from the module's own Model API code: structure attributes from the structures export, and parameter types from the code of each block and action. A type key that resolves to two different names fails the run. Keys the Model API cannot name are mapped by hand in the generator (`TYPE_OVERRIDES`), with their evidence repeated in the file's `typeNotes`: today `Object` (printed as NOT_IMPLEMENTED) and `List<NumberAggregateConditionalFormat>`.
 -   Wrong event descriptions in the module are corrected in the generated file through an override list in the generator, removed once the module is fixed.
--   A partial export is never used: the exporter writes only to a new or empty folder and fails when it could not read an element (other than an action of another module), and the generator refuses an export that lacks the code of a public block or action.
+-   A partial export is never used: the exporter writes only to a new or empty folder and fails when it could not read an element (other than an action of another module), and writes `export.json` last, only when every element was read, with the sample flows it read. The generator refuses a folder without `export.json`, one that lacks the code of a public block or action, and one that lacks a sample screen or block of those flows.
 -   As for the other generators, generation fails if an internal tool host appears in the output; `lowcode:validate` checks it too, because module descriptions and sample texts are free text.
 -   The two scripts are shared with the OutSystems Charts and Maps repositories: only a "Product settings" block at the top of each differs.
 -   `npm run lowcode:validate` checks the file offline: every type resolves to a built-in type or a public structure or enum, every `jsApi` function exists in `outsystems-data-grid.api.json`, and every example uses documented elements and parameters. It needs no Service Studio, so `npm run build` runs it, and with it CI, without a new job.
@@ -91,6 +91,7 @@ Option 7, for the low-code surface:
 -   The file records the module version it was read from (`module.moduleVersion`), which can lag the library version in `package.json` (the module is bumped at release).
 -   CI does not run the export: only `lowcode:validate` runs in the build, so renaming or removing a public `OutSystems.GridAPI` function that a `jsApi` entry points at fails the build, but a change in the module is only seen after the next export.
 -   A change to the shared scripts has to be copied to the Charts and Maps repositories.
+-   Exports made before `export.json` existed are refused: export again before regenerating.
 -   The low-code file is large (about 250 KB). It is meant to be looked up, not loaded whole.
 
 ## Links
@@ -101,4 +102,4 @@ Option 7, for the low-code surface:
 
 ## Date
 
-2026-12-09 (low-code surface added 2026-12-10; guide moved to docs and `lowcode:validate` added to the build 2026-12-15)
+2026-12-09 (low-code surface added 2026-12-10; guide moved to `guides/`, `lowcode:validate` added to the build and `export.json` added 2026-12-15)
