@@ -2,10 +2,10 @@
  * Generates machine-readable context for agents and tools from the TypeScript
  * sources, so it cannot drift from the code:
  *
- *   schemas/outsystems-data-grid.config.schema.json  JSON Schema of the Version2
- *       configuration objects (chart + AddOns). The library copies every JSON
- *       key onto the config object, so the public fields of the config classes
- *       are the accepted keys.
+ *   schemas/outsystems-data-grid.config.schema.json  JSON Schema of the JSON
+ *       passed to CreateGrid and CreateColumn (and its editor config), and of
+ *       the config classes built from it, whose public fields are what the
+ *       library reads.
  *   schemas/outsystems-data-grid.api.json            Public API methods, enums and
  *       error codes.
  *

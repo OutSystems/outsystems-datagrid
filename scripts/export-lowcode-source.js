@@ -187,6 +187,14 @@ const exportPrivateActions = async (moduleName, dir, publicNames, failures) => {
 		);
 		pending = exported.flatMap(calledActions);
 	}
+	// Actions called deeper than the limit are not read, so the generator could
+	// miss the JavaScript API they call: fail instead of dropping them.
+	const unread = [...new Set(pending)].filter((name) => !known.has(name));
+	if (unread.length > 0) {
+		failures.push(
+			`private actions called more than ${MAX_PRIVATE_DEPTH} levels deep, raise MAX_PRIVATE_DEPTH (${unread.sort((a, b) => a.localeCompare(b)).join(', ')})`
+		);
+	}
 };
 
 // The screens and blocks of the sample module show how the library is used.

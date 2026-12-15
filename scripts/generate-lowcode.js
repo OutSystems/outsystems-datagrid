@@ -406,16 +406,32 @@ const parseActionCode = (code) => {
 	};
 };
 
-// Follows calls between client actions (public ones wrap private ones) and
-// collects every JavaScript API function the action ends up calling.
-const collectJsApi = (name, readCode, depth, seen) => {
-	const code = readCode(name);
-	if (code === undefined || seen.has(name) || depth > MAX_ACTION_DEPTH) {
-		return [];
+// Follows calls between client actions (public ones wrap private ones), level
+// by level, and collects every JavaScript API function the action ends up
+// calling. Actions without code (of another module) are skipped. A call chain
+// deeper than the limit fails, so jsApi is never silently incomplete.
+const collectJsApi = (name, readCode) => {
+	const seen = new Set([name]);
+	const found = [];
+	let level = [name];
+	for (let depth = 0; level.length > 0; depth++) {
+		const codes = level.map((action) => [action, readCode(action)]).filter(([, code]) => code !== undefined);
+		if (depth > MAX_ACTION_DEPTH && codes.length > 0) {
+			throw new Error(
+				`${name} calls ${codes.map(([action]) => action).join(', ')} more than ${MAX_ACTION_DEPTH} levels deep, so its jsApi would be incomplete: raise MAX_ACTION_DEPTH`
+			);
+		}
+		level = [];
+		for (const [, code] of codes) {
+			const parsed = parseActionCode(code);
+			found.push(...parsed.jsApi);
+			for (const called of parsed.calls.filter((action) => !seen.has(action))) {
+				seen.add(called);
+				level.push(called);
+			}
+		}
 	}
-	seen.add(name);
-	const parsed = parseActionCode(code);
-	return [...parsed.jsApi, ...parsed.calls.flatMap((called) => collectJsApi(called, readCode, depth + 1, seen))];
+	return found;
 };
 
 // ---------------------------------------------------------------------------
@@ -672,7 +688,7 @@ const toServerAction = (action, resolve) => ({
 const toAction = (action, resolve, readCode) => {
 	const details = parseActionCode(readCode(action.Name) ?? '');
 	const noDefaults = new Map();
-	const jsApi = [...new Set(collectJsApi(action.Name, readCode, 0, new Set()))].sort(compareStrings);
+	const jsApi = [...new Set(collectJsApi(action.Name, readCode))].sort(compareStrings);
 	return {
 		name: action.Name,
 		kind: 'client-action',
