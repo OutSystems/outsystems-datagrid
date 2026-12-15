@@ -15,7 +15,7 @@ description: >-
 
 # Using OutSystems Data Grid
 
-Read `docs/using-outsystems-data-grid.md` and follow it. It is the library's
+Read `guides/using-outsystems-data-grid.md` and follow it. It is the library's
 guide for app developers and contributors, low-code first, and it is also what
 `llms.txt` and `llms-full.txt` give to other tools.
 

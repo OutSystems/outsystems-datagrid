@@ -6,7 +6,7 @@ detailed conventions; this file is the short path to the right context.
 ## Read first
 
 1. `llms.txt`: what the library is, the key facts and where each document lives. `llms-full.txt` is the same index plus the full text of the documents below, for a single load.
-2. Using the library, low-code first: `docs/using-outsystems-data-grid.md` (how to build a grid with blocks, parameters, placeholders and actions, the sample screens, then the public `OutSystems.GridAPI` for what low-code does not offer), and `schemas/outsystems-data-grid.lowcode.json` (every public block, parameter, placeholder, client and server action, structure and enum, with usage examples). For the JavaScript API: `schemas/outsystems-data-grid.api.json` (every public function, enum value and error code) and `schemas/outsystems-data-grid.config.schema.json` (the JSON passed to `CreateGrid` and `CreateColumn`).
+2. Using the library, low-code first: `guides/using-outsystems-data-grid.md` (how to build a grid with blocks, parameters, placeholders and actions, the sample screens, then the public `OutSystems.GridAPI` for what low-code does not offer), and `schemas/outsystems-data-grid.lowcode.json` (every public block, parameter, placeholder, client and server action, structure and enum, with usage examples). For the JavaScript API: `schemas/outsystems-data-grid.api.json` (every public function, enum value and error code) and `schemas/outsystems-data-grid.config.schema.json` (the JSON passed to `CreateGrid` and `CreateColumn`).
 3. Changing the library: `CLAUDE.md`, `ARCHITECTURE.md` (layers and tenets T1 to T5), `CONTEXT.md` (Wijmo and upgrade glossary), `.github/CONTRIBUTING.md`, and `docs/adr/Readme.md`.
 4. Upgrading Wijmo: `.claude/skills/upgrade-wijmo-version/SKILL.md`.
 

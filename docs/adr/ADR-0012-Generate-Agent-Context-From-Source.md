@@ -61,10 +61,10 @@ For the low-code surface:
 Option 3.
 
 -   `scripts/generate-schemas.js` writes `schemas/outsystems-data-grid.api.json` (exported functions of `OutSystems.GridAPI.*`, enums with values) and `schemas/outsystems-data-grid.config.schema.json` (the JSON input types and the config classes, all keys optional).
--   `scripts/generate-llms-full.js` builds `llms-full.txt` from `llms.txt`, `docs/using-outsystems-data-grid.md` and the repository documents.
+-   `scripts/generate-llms-full.js` builds `llms-full.txt` from `llms.txt`, `guides/using-outsystems-data-grid.md` and the repository documents.
 -   `npm run build` now runs `build:local` (the previous build, unchanged), then `llms:check`, `schemas:check` and `lowcode:validate` (see Option 7).
 -   Outputs contain no version and no date. They normalise line endings and use sorted keys.
--   A hand-written guide, `docs/using-outsystems-data-grid.md`, carries the judgement that cannot be generated (lifecycle, common mistakes). It is plain library documentation, linked from `llms.txt` and bundled in `llms-full.txt`, so any tool or reader can use it; the `using-outsystems-data-grid` skill only points to it, so Claude Code still loads it for contributors.
+-   A hand-written guide, `guides/using-outsystems-data-grid.md`, carries the judgement that cannot be generated (lifecycle, common mistakes). It is plain library documentation, linked from `llms.txt` and bundled in `llms-full.txt`, so any tool or reader can use it; the `using-outsystems-data-grid` skill only points to it, so Claude Code still loads it for contributors.
 
 Option 7, for the low-code surface:
 

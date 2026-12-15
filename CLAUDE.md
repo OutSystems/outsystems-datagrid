@@ -46,8 +46,8 @@ See [CONTRIBUTING.md](./.github/CONTRIBUTING.md) for CI expectations (`npm run b
 - `docs/adr/` -- Architecture Decision Records
 - `scripts/` -- generators for `llms-full.txt` and `schemas/` (run by `npm run build`), and the Service Studio exporter and generator for the low-code file
 - `schemas/` -- generated API metadata, config JSON Schema and the low-code surface (`outsystems-data-grid.lowcode.json`: public blocks, parameters, placeholders, client and server actions, structures, enums, sample usage)
-- `llms.txt`, `llms-full.txt` -- agent index (hand-written) and the full-text bundle generated from it plus this file, ARCHITECTURE.md, CONTEXT.md, CONTRIBUTING.md and `docs/using-outsystems-data-grid.md`
-- `docs/using-outsystems-data-grid.md` -- how to use and extend the Data Grid (low-code first), also loaded as the `using-outsystems-data-grid` skill
+- `llms.txt`, `llms-full.txt` -- agent index (hand-written) and the full-text bundle generated from it plus this file, ARCHITECTURE.md, CONTEXT.md, CONTRIBUTING.md and `guides/using-outsystems-data-grid.md`
+- `guides/using-outsystems-data-grid.md` -- how to use and extend the Data Grid (low-code first), also loaded as the `using-outsystems-data-grid` skill
 - `.claude/skills/` -- `using-outsystems-data-grid` (points to the guide above) and `upgrade-wijmo-version` (maintainer runbook)
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md) for component boundary details and the three-layer namespace design (OSFramework / OutSystems / Providers).
@@ -102,7 +102,7 @@ Runtime toggles: `OutSystems.GridAPI.Security.EnableCellDataSanitizer(gridID)` /
 - `src/@types/wijmo-5.20262.60/` -- vendored Wijmo type definitions
 - `llms-full.txt`, `schemas/*.json` -- generated; run `npm run llms:generate` / `npm run schemas:generate` instead, also after editing CLAUDE.md, ARCHITECTURE.md or CONTRIBUTING.md (and after a Wijmo upgrade)
 - `schemas/outsystems-data-grid.lowcode.json` -- generated from the OutSystemsDataGrid module in Service Studio, not from `src/`. When a block, parameter, placeholder or client/server action changes in the module, re-export and regenerate it (`lowcode:export`, `lowcode:generate`). Only public elements are documented. The exported source (`.lowcode-source/`) and the OML files are not committed.
-- Agent guidance is low-code first: blocks, parameters, placeholders and actions before `OutSystems.GridAPI.*`, which is the way to extend behaviour they do not offer. Keep `llms.txt` and `docs/using-outsystems-data-grid.md` in that order.
+- Agent guidance is low-code first: blocks, parameters, placeholders and actions before `OutSystems.GridAPI.*`, which is the way to extend behaviour they do not offer. Keep `llms.txt` and `guides/using-outsystems-data-grid.md` in that order.
 
 ## ADRs
 

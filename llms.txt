@@ -14,13 +14,13 @@ Key facts for agents:
 
 ## Low-code (use first)
 
-- [Using the Data Grid](https://github.com/OutSystems/outsystems-datagrid/blob/dev/docs/using-outsystems-data-grid.md): order of preference, how to build a grid with blocks and actions, a table of the sample screens, and the JavaScript API for what low-code does not cover.
+- [Using the Data Grid](https://github.com/OutSystems/outsystems-datagrid/blob/dev/guides/using-outsystems-data-grid.md): order of preference, how to build a grid with blocks and actions, a table of the sample screens, and the JavaScript API for what low-code does not cover.
 - [Low-code surface](https://github.com/OutSystems/outsystems-datagrid/blob/dev/schemas/outsystems-data-grid.lowcode.json): every public block (parameters with types, defaults and mandatory flags, placeholders, events), client action (with the `OutSystems.GridAPI` function it wraps), server action (`ArrangeData`), structure and enum, plus usage examples taken from the sample module. Look elements up here before using them.
 - [Living documentation and sample module](https://outsystemsui.outsystems.com/OutSystemsDataGridSample/): the `OutSystemsDataGridSample` module, one screen per task (save changes, add and remove rows, dependent dropdowns, server pagination, conditional formatting, context menu, ...). Use it as the practical example of how the Data Grid is used.
 
 ## JavaScript API (extend what low-code does not offer)
 
-- [Using the Data Grid, JavaScript sections](https://github.com/OutSystems/outsystems-datagrid/blob/dev/docs/using-outsystems-data-grid.md): public API, grid and column lifecycle, column configs, events, common mistakes, with the source file for each.
+- [Using the Data Grid, JavaScript sections](https://github.com/OutSystems/outsystems-datagrid/blob/dev/guides/using-outsystems-data-grid.md): public API, grid and column lifecycle, column configs, events, common mistakes, with the source file for each.
 - [API metadata](https://github.com/OutSystems/outsystems-datagrid/blob/dev/schemas/outsystems-data-grid.api.json): generated list of every public function with parameter types, and all enums with values (column types, events, error codes).
 - [Config JSON Schema](https://github.com/OutSystems/outsystems-datagrid/blob/dev/schemas/outsystems-data-grid.config.schema.json): generated types of the JSON passed to `CreateGrid`, `CreateColumn` and its editor config (all keys optional).
 - [Public API sources](https://github.com/OutSystems/outsystems-datagrid/tree/dev/src/OutSystems/GridAPI): one file per feature area.
