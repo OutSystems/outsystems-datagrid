@@ -192,7 +192,7 @@ const exportPrivateActions = async (moduleName, dir, publicNames, failures) => {
 	const unread = [...new Set(pending)].filter((name) => !known.has(name));
 	if (unread.length > 0) {
 		failures.push(
-			`private actions called more than ${MAX_PRIVATE_DEPTH} levels deep, raise MAX_PRIVATE_DEPTH (${unread.sort((a, b) => a.localeCompare(b)).join(', ')})`
+			`private actions called more than ${MAX_PRIVATE_DEPTH} levels deep, raise MAX_PRIVATE_DEPTH (${[...unread].sort((a, b) => a.localeCompare(b)).join(', ')})`
 		);
 	}
 };

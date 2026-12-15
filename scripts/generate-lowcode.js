@@ -406,30 +406,41 @@ const parseActionCode = (code) => {
 	};
 };
 
+// Reads the code of the given actions; those without code (of another module)
+// are left out.
+const readLevel = (names, readCode) =>
+	names.map((action) => ({ action, code: readCode(action) })).filter(({ code }) => code !== undefined);
+
+const actionNames = (level) => level.map(({ action }) => action).join(', ');
+
+const unseenNames = (names, seen) => [...new Set(names)].filter((name) => !seen.has(name));
+
 // Follows calls between client actions (public ones wrap private ones), level
 // by level, and collects every JavaScript API function the action ends up
-// calling. Actions without code (of another module) are skipped. A call chain
-// deeper than the limit fails, so jsApi is never silently incomplete.
+// calling. A call chain deeper than the limit fails, so jsApi is never
+// silently incomplete.
 const collectJsApi = (name, readCode) => {
 	const seen = new Set([name]);
 	const found = [];
-	let level = [name];
+	let level = readLevel([name], readCode);
 	for (let depth = 0; level.length > 0; depth++) {
-		const codes = level.map((action) => [action, readCode(action)]).filter(([, code]) => code !== undefined);
-		if (depth > MAX_ACTION_DEPTH && codes.length > 0) {
+		if (depth > MAX_ACTION_DEPTH) {
+			const deeper = actionNames(level);
 			throw new Error(
-				`${name} calls ${codes.map(([action]) => action).join(', ')} more than ${MAX_ACTION_DEPTH} levels deep, so its jsApi would be incomplete: raise MAX_ACTION_DEPTH`
+				`${name} calls ${deeper} more than ${MAX_ACTION_DEPTH} levels deep, so its jsApi would be incomplete: raise MAX_ACTION_DEPTH`
 			);
 		}
-		level = [];
-		for (const [, code] of codes) {
+		const called = [];
+		for (const { code } of level) {
 			const parsed = parseActionCode(code);
 			found.push(...parsed.jsApi);
-			for (const called of parsed.calls.filter((action) => !seen.has(action))) {
-				seen.add(called);
-				level.push(called);
-			}
+			called.push(...parsed.calls);
 		}
+		const fresh = unseenNames(called, seen);
+		for (const action of fresh) {
+			seen.add(action);
+		}
+		level = readLevel(fresh, readCode);
 	}
 	return found;
 };
