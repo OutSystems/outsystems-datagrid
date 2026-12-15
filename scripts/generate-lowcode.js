@@ -423,7 +423,8 @@ const collectJsApi = (name, readCode) => {
 	const seen = new Set([name]);
 	const found = [];
 	let level = readLevel([name], readCode);
-	for (let depth = 0; level.length > 0; depth++) {
+	let depth = 0;
+	while (level.length > 0) {
 		if (depth > MAX_ACTION_DEPTH) {
 			const deeper = actionNames(level);
 			throw new Error(
@@ -441,6 +442,7 @@ const collectJsApi = (name, readCode) => {
 			seen.add(action);
 		}
 		level = readLevel(fresh, readCode);
+		depth += 1;
 	}
 	return found;
 };
