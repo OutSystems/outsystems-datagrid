@@ -68,7 +68,7 @@ In force for the whole run, not only where a phase repeats them.
   `DefaultSpecs`. Grep both files after running it; never assume either was updated.
 - Compute the ADR number as the **lowest free number**, from the set actually present in
   `ls docs/adr/` — not the highest plus one, and never a file count. Both wrong answers are live here:
-  the directory holds two files numbered `ADR-0005`, so counting is off by one; and a number can be
+  the directory once held two files numbered `ADR-0005` (the second is now `ADR-0013`), so counting files is unreliable; and a number can be
   *reserved* by being skipped when a later ADR is authored first, so highest-plus-one orphans the gap
   permanently. ROU-12860 hit exactly that — `ADR-0007` was left free for the upgrade while `ADR-0008`
   recorded the automation. Check the `Readme.md` log too: a number can have a file and no row, or a
@@ -371,6 +371,8 @@ means step 2 copied the wrong flavor — fix the source, never the call sites.
   **Historical documents are excluded by design** — `docs/adr/**` records past decisions, its
   `Readme.md` rows name the builds they were about, and `specs/**` is a record of past tickets.
   Rewriting any of them would falsify the history.
+- Then run `npm run llms:generate`: `llms-full.txt` embeds `CLAUDE.md` and `ARCHITECTURE.md`, so the Phase 7 gate
+  (`llms:check`) fails until it is regenerated; stage it in Phase 11.
 
 **Exit**: a grep for the old build string over the swept files prints nothing; a grep for the new one
 finds it in each; `docs/adr/` and prior `specs/` are unchanged.
@@ -767,7 +769,7 @@ the PR link.
 
 - Stage by name: `package.json`, the new `src/@types/wijmo-<build string>/`, the old directory's
   deletion, `Constants.ts`, any provider-config files Phase 6 changed, `styles/wijmo.css`,
-  `styles/Grid.css` if Phase 9 changed it, `ARCHITECTURE.md`, `CLAUDE.md`, `docs/adr/`, any
+  `styles/Grid.css` if Phase 9 changed it, `ARCHITECTURE.md`, `CLAUDE.md`, `llms-full.txt`, `docs/adr/`, any
   build-tooling fix the run had to make to get a green gate, and any edit the continuous-improvement
   clause made to this skill or its references. Never `.claude/settings.local.json`; never `specs/`.
 - Signed commit, `<TASK_ID>: <subject>`.
