@@ -17,7 +17,7 @@ Hand-written descriptions of this go stale. Constraints:
 
 -   The repository is public, so files here are readable by outside tools and people.
 -   CI runs `npm run build`. The release task (`gulp updateVersion`) bumps the version in a `[skip ci]` commit and regenerates nothing, so generated files must not contain the version.
--   There are no unit tests in this repository, so a mismatch between documentation and code is caught by nothing today.
+-   The only tests in this repository are the .NET console tests in `extension/tests/`, which cover the `DataGridUtils` extension. Nothing tests the TypeScript API, so nothing catches a mismatch between its documentation and its code today.
 -   `package-lock.json` is not committed, so the TypeScript patch version can differ between machines.
 
 The JavaScript API is only half of the surface. An OutSystems app uses the Data Grid mainly through the low-code elements of the OutSystemsDataGrid module: the Grid and column blocks with their parameters, placeholders and events, the public client actions, and the `ArrangeData` server action. Agents that only see the JavaScript API write JavaScript nodes for things a block parameter or client action already does. These elements live only in the module, not in `src/`: only Service Studio can read them (its MCP server exposes read tools), CI cannot.
